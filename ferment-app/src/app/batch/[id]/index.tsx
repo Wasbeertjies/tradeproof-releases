@@ -10,10 +10,12 @@ import { StatusSection } from '@/components/batch/status-section';
 import { Button, Card, Empty, Icon, Section, Screen, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { fermentAge, formatDate } from '@/lib/dates';
+import { daysBetween, fermentAge, formatDate, today } from '@/lib/dates';
+import { ingredientLines, saltPercent } from '@/lib/ingredients';
 import { confirmAction } from '@/lib/dialogs';
 import { isEnded } from '@/lib/kinds';
 import { deletePhoto } from '@/lib/photos';
+import { planFor } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 import type { Batch } from '@/lib/types';
 
@@ -36,7 +38,6 @@ export default function BatchScreen() {
 function BatchDetail({ batch }: { batch: Batch }) {
   const t = useTheme();
   const { deleteBatch } = useStore();
-  const ended = isEnded(batch.status);
 
   const remove = async () => {
     const ok = await confirmAction(
@@ -74,28 +75,10 @@ function BatchDetail({ batch }: { batch: Batch }) {
           {batch.kind ? <T muted>{batch.kind}</T> : null}
         </View>
 
-        <Card style={{ alignItems: 'center', paddingVertical: Spacing.xl }}>
-          <T variant="label" muted>
-            {ended ? 'Ran for' : 'Going for'}
-          </T>
-          <T variant="title" color={ended ? t.textSecondary : t.tint} style={{ fontSize: 34 }}>
-            {fermentAge(batch.startDate, batch.endDate)}
-          </T>
-          <T muted>
-            Started {formatDate(batch.startDate)}
-            {ended ? ` · ended ${formatDate(batch.endDate)}` : ''}
-          </T>
-        </Card>
+        <Timeline batch={batch} />
 
         <PhotosSection batch={batch} />
 
-        {batch.ingredients ? (
-          <Section title="What's in it">
-            <Card>
-              <T selectable>{batch.ingredients}</T>
-            </Card>
-          </Section>
-        ) : null}
         {batch.notes ? (
           <Section title="Notes">
             <Card>
@@ -113,5 +96,71 @@ function BatchDetail({ batch }: { batch: Batch }) {
         <Button title="Delete batch" icon="trash-outline" variant="danger" onPress={remove} />
       </Screen>
     </>
+  );
+}
+
+const BOLD = { fontWeight: '600' } as const;
+
+/** Dates, countdown and the original ingredients, laid out as a batch record. */
+function Timeline({ batch }: { batch: Batch }) {
+  const t = useTheme();
+  const ended = isEnded(batch.status);
+  const plan = !ended && batch.plannedDays ? planFor(batch.startDate, batch.plannedDays) : null;
+  const percent = saltPercent(batch.ingredients, batch.saltBaseLine, batch.saltLine);
+  const day = daysBetween(batch.startDate, today());
+
+  return (
+    <Card>
+      <DateLine label="Started" date={batch.startDate} />
+      {ended ? (
+        <>
+          <DateLine label="Ended" date={batch.endDate} />
+          <T muted>Ran for {fermentAge(batch.startDate, batch.endDate)}.</T>
+        </>
+      ) : (
+        <>
+          <T>
+            <T style={BOLD}>Today </T>
+            {formatDate(today())}
+            {day > 0 ? ` (day ${day})` : ''}
+          </T>
+          {plan ? (
+            <>
+              <DateLine label="Proposed refrigeration" date={plan.refrigerationDate} />
+              <T variant="heading" color={plan.remaining < 0 ? t.danger : t.tint}>
+                {plan.countdown}
+              </T>
+            </>
+          ) : (
+            <T variant="small" muted>
+              Add a planned fermentation period (Edit) to see the proposed refrigeration date.
+            </T>
+          )}
+        </>
+      )}
+
+      {batch.ingredients ? (
+        <View style={{ gap: 2, marginTop: Spacing.sm }}>
+          <T style={BOLD}>Original ingredients</T>
+          {ingredientLines(batch.ingredients).map((line, i) => (
+            <T key={i} selectable>
+              {line}
+              {percent !== null && line === batch.saltLine ? ` (${percent.toFixed(2)}%)` : ''}
+            </T>
+          ))}
+        </View>
+      ) : null}
+
+      {plan ? <T style={{ marginTop: Spacing.sm }}>{plan.advice}</T> : null}
+    </Card>
+  );
+}
+
+function DateLine({ label, date }: { label: string; date?: string }) {
+  return (
+    <T>
+      <T style={BOLD}>{label} </T>
+      {formatDate(date)}
+    </T>
   );
 }

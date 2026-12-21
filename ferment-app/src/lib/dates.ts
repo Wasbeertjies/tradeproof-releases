@@ -1,4 +1,7 @@
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
 
 function pad(n: number) {
   return String(n).padStart(2, '0');
@@ -41,13 +44,27 @@ export function daysBetween(a: string, b: string): number {
 }
 
 /**
- * "20 Dec 2026". Fixed English format so a label reads the same on every phone
- * and can't be confused between day/month and month/day countries.
+ * "5 December 2026": day first, as in South Africa. Written out in full so a
+ * label can't be misread in countries that put the month first.
  */
 export function formatDate(s: string | undefined): string {
   const d = parseDate(s);
   if (!d) return '—';
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** "05/12/2026" for the date input box (dd/mm/yyyy). */
+export function toInputDate(s: string): string {
+  const d = parseDate(s);
+  return d ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : '';
+}
+
+/** Reads a typed dd/mm/yyyy (also d/m/yyyy, or with - or . between). Returns yyyy-mm-dd, or null. */
+export function fromInputDate(text: string): string | null {
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text.trim());
+  if (!m) return null;
+  const iso = `${m[3]}-${pad(Number(m[2]))}-${pad(Number(m[1]))}`;
+  return parseDate(iso) ? iso : null;
 }
 
 /** How long it has been (or was) fermenting, e.g. "12 days". */

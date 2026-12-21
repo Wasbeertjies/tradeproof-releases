@@ -1,42 +1,51 @@
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
-import { addDays, formatDate, parseDate, today } from '@/lib/dates';
+import { addDays, formatDate, fromInputDate, toInputDate, today } from '@/lib/dates';
 
 import { Chip, Field, T } from './ui';
 
-/** yyyy-mm-dd text input with quick-adjust chips (no native date picker needed). */
-export function DateField({
-  label,
-  value,
-  onChange,
-  optional,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  optional?: boolean;
-}) {
-  const valid = !value || parseDate(value);
+/**
+ * Date typed as dd/mm/yyyy, with quick-adjust chips (no native date picker needed).
+ * `value` and `onChange` use yyyy-mm-dd; an incomplete or invalid date is passed on as ''.
+ */
+export function DateField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const [text, setText] = useState(toInputDate(value));
+  const [shown, setShown] = useState(value);
+
+  // The parent changed the date itself: show the new one.
+  if (value !== shown) {
+    setShown(value);
+    setText(toInputDate(value));
+  }
+
+  const type = (input: string) => {
+    const iso = fromInputDate(input) ?? '';
+    setText(input);
+    setShown(iso);
+    onChange(iso);
+  };
+  const jump = (days: number) => onChange(addDays(value || today(), days));
+
   return (
     <View style={{ gap: Spacing.xs }}>
       <Field
         label={label}
-        value={value}
-        onChangeText={onChange}
-        placeholder={optional ? 'yyyy-mm-dd (optional)' : 'yyyy-mm-dd'}
+        value={text}
+        onChangeText={type}
+        placeholder="dd/mm/yyyy"
         autoCapitalize="none"
         autoCorrect={false}
         keyboardType="numbers-and-punctuation"
       />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, alignItems: 'center' }}>
-        <Chip label="−1 day" onPress={() => onChange(addDays(value || today(), -1))} />
-        <Chip label="+1 day" onPress={() => onChange(addDays(value || today(), 1))} />
-        <Chip label="+1 week" onPress={() => onChange(addDays(value || today(), 7))} />
+        <Chip label="−1 day" onPress={() => jump(-1)} />
+        <Chip label="+1 day" onPress={() => jump(1)} />
+        <Chip label="+1 week" onPress={() => jump(7)} />
         <Chip label="Today" onPress={() => onChange(today())} />
-        {optional && value ? <Chip label="Clear" onPress={() => onChange('')} /> : null}
         <T variant="small" muted>
-          {valid ? (value ? formatDate(value) : '') : 'Use the format 2026-12-20'}
+          {value ? formatDate(value) : 'Type the date as dd/mm/yyyy, e.g. 05/12/2026'}
         </T>
       </View>
     </View>

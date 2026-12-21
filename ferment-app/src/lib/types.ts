@@ -66,6 +66,12 @@ export type Batch = {
   /** Number of jars/bottles; each gets its own label, e.g. SAU-001-J01. */
   containers: number;
   ingredients: string;
+  /** Planned days before refrigeration / maturation assessment. */
+  plannedDays?: number;
+  /** Ingredient line whose weight the salt % is worked from, e.g. "1,492 g white cabbage". */
+  saltBaseLine?: string;
+  /** Ingredient line holding the salt, e.g. "30 g sea salt". */
+  saltLine?: string;
   notes: string;
   /** Local file URIs, newest first. */
   photos: string[];
@@ -81,4 +87,7 @@ export type Batch = {
 };
 
 /** The fields the new/edit form controls. */
-export type BatchInput = Pick<Batch, 'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'notes'>;
+export type BatchInput = Pick<
+  Batch,
+  'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'plannedDays' | 'saltBaseLine' | 'saltLine' | 'notes'
+>;

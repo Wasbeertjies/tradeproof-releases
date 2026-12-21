@@ -15,11 +15,11 @@ export default function EditBatchScreen() {
       </Screen>
     );
   }
-  const { name, kind, startDate, containers, ingredients, notes } = batch;
+  const { name, kind, startDate, containers, ingredients, plannedDays, saltBaseLine, saltLine, notes } = batch;
   return (
     <Screen>
       <BatchForm
-        initial={{ name, kind, startDate, containers, ingredients, notes }}
+        initial={{ name, kind, startDate, containers, ingredients, plannedDays, saltBaseLine, saltLine, notes }}
         submitLabel="Save changes"
         onSubmit={(v) => {
           updateBatch(batch.id, v);
