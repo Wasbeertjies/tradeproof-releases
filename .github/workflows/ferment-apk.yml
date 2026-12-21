@@ -1,0 +1,23 @@
+# Builds a new installable APK on Expo (EAS Build). Run it by hand from the
+# Actions tab: needed once, and again only when the version in
+# ferment-app/app.json changes. The APK appears at expo.dev under ferment-keeper.
+name: Ferment Keeper APK
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ferment-app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Start the build on Expo
+        run: npx eas-cli@latest build --platform android --profile phone --non-interactive --no-wait
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}

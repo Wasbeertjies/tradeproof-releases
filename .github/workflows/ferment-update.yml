@@ -1,0 +1,35 @@
+# Publishes the app's latest code as an over-the-air update. The installed
+# app downloads it the next time it opens and uses it from the launch after.
+name: Ferment Keeper update
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ferment-app/**'
+
+concurrency:
+  group: ferment-update
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # Does nothing until the EXPO_TOKEN secret has been added.
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    defaults:
+      run:
+        working-directory: ferment-app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - if: env.EXPO_TOKEN != ''
+        run: npm ci
+      - name: Publish update
+        if: env.EXPO_TOKEN != ''
+        run: npx eas-cli@latest update --channel production --platform android --message "$MESSAGE" --non-interactive
+        env:
+          MESSAGE: ${{ github.event.head_commit.message || 'Manual update' }}
