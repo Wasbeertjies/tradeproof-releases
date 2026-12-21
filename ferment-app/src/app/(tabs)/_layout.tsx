@@ -29,6 +29,13 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="qr-code-outline" color={color as string} size={size} />,
         }}
       />
+      <Tabs.Screen
+        name="backup"
+        options={{
+          title: 'Backup',
+          tabBarIcon: ({ color, size }) => <Ionicons name="cloud-upload-outline" color={color as string} size={size} />,
+        }}
+      />
     </Tabs>
   );
 }

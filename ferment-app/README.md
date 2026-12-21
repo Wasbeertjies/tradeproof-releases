@@ -9,8 +9,9 @@ A simple Android app for keeping track of your ferments: sourdough, kraut, kombu
 - **Costs in rand**: line items, total, and cost per kg / L / jar / bottle from the finished yield.
 - **Tasting & review**: 1–10 scores (flavour, aroma, texture …), what worked, what to change, make again? Scores are about quality, not safety.
 - **Print QR labels**: one per jar.
+- **Backup tab**: save the whole register as a backup file (to Google Drive, email…), export a spreadsheet (CSV) for Google Sheets or Excel, and restore a backup on any phone. Restoring merges and never deletes. Photos are not in the backup file.
 
-Everything is stored on your phone only. There is no account, server, or internet needed.
+Everything is stored on your phone only. There is no account, server, or internet needed. Back up regularly: a lost or reset phone loses whatever isn't in a backup file.
 
 ## The QR label works on any phone
 

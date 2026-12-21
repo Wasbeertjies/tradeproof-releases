@@ -10,6 +10,13 @@ const STORAGE_KEY = 'ferment.batches.v2';
 
 type BatchPatch = Partial<Omit<Batch, 'id' | 'ref' | 'createdAt'>>;
 
+export type RestoreResult = {
+  added: number;
+  updated: number;
+  /** References in the backup that belong to a different batch on this phone. */
+  clashes: string[];
+};
+
 type Store = {
   ready: boolean;
   batches: Batch[];
@@ -20,6 +27,8 @@ type Store = {
   updateBatch: (id: string, patch: BatchPatch) => void;
   setStatus: (id: string, status: BatchStatus) => void;
   deleteBatch: (id: string) => void;
+  /** Merges batches from a backup. Never deletes; a batch on both sides keeps the newer copy. */
+  restore: (incoming: unknown[]) => RestoreResult;
 };
 
 const StoreContext = createContext<Store | null>(null);
@@ -118,6 +127,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateBatch(id, { status, endDate });
       },
       deleteBatch: (id) => setBatches((prev) => prev.filter((b) => b.id !== id)),
+      restore: (incoming) => {
+        const byId = new Map(batches.map((b) => [b.id, b]));
+        const result: RestoreResult = { added: 0, updated: 0, clashes: [] };
+        for (const b of upgrade(incoming.filter(isStoredBatch))) {
+          const current = byId.get(b.id);
+          if (!current) {
+            if (batches.some((x) => x.ref === b.ref)) result.clashes.push(b.ref);
+            byId.set(b.id, b);
+            result.added++;
+          } else if (b.updatedAt > current.updatedAt) {
+            byId.set(b.id, b);
+            result.updated++;
+          }
+        }
+        setBatches([...byId.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+        return result;
+      },
     }),
     [batches, ready, updateBatch],
   );
