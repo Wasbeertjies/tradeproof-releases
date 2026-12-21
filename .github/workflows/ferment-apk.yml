@@ -20,4 +20,4 @@ jobs:
       - name: Start the build on Expo
         run: npx eas-cli@latest build --platform android --profile phone --non-interactive --no-wait
         env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_TOKEN: ${{ secrets.FERMENTAION_STATION }}

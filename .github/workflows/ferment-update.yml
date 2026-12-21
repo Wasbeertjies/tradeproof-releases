@@ -15,9 +15,9 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    # Does nothing until the EXPO_TOKEN secret has been added.
+    # Does nothing until the Expo token is saved as the FERMENTAION_STATION secret.
     env:
-      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_TOKEN: ${{ secrets.FERMENTAION_STATION }}
     defaults:
       run:
         working-directory: ferment-app
