@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 
 import { daysBetween, today } from './dates';
 import { SCORE_KEYS } from './kinds';
+import { estimatedAbv, phChange, weightLossPercent } from './readings';
 import type { Batch } from './types';
 
 const LAST_BACKUP_KEY = 'ferment.lastBackup';
@@ -27,9 +28,13 @@ export async function exportSpreadsheet(batches: Batch[]) {
     'Ingredients', 'Notes', 'Total cost (R)', 'Yield', 'Yield unit', 'Cost per unit (R)',
     ...SCORE_KEYS.map((k) => `${k} (1-10)`),
     'Make again', 'What worked', "What didn't work", 'Change next time', 'Photos',
+    'Readings', 'Weight loss %', 'First pH', 'Latest pH', 'Estimated ABV %',
   ];
   const rows = batches.map((b) => {
     const total = b.costs.reduce((sum, c) => sum + c.rand, 0);
+    const loss = weightLossPercent(b.readings);
+    const ph = phChange(b.readings);
+    const abv = estimatedAbv(b.readings);
     return [
       b.ref, b.name, b.kind, b.status, b.startDate, b.endDate ?? '',
       daysBetween(b.startDate, b.endDate ?? today()), b.containers,
@@ -38,6 +43,7 @@ export async function exportSpreadsheet(batches: Batch[]) {
       ...SCORE_KEYS.map((k) => b.review.scores[k] ?? ''),
       b.review.makeAgain === undefined ? '' : b.review.makeAgain ? 'Yes' : 'No',
       b.review.worked, b.review.didNotWork, b.review.changeNextTime, b.photos.length,
+      b.readings.length, loss === null ? '' : loss.toFixed(1), ph?.first ?? '', ph?.last ?? '', abv ? abv.abv.toFixed(1) : '',
     ];
   });
   // The byte-order mark makes Excel read accented characters correctly.

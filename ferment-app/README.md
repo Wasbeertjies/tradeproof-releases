@@ -6,6 +6,8 @@ A simple Android app for keeping track of your ferments: sourdough, kraut, kombu
 - **Batch references**: each batch gets one like `SAU-001` (prefix from the kind), and each jar its own, like `SAU-001-J02`. References never change once given.
 - **Status**: Planned, Fermenting, Curing, Ageing … Completed, Failed, Discarded. Failed and discarded batches stay on record.
 - **Take photos** of it as it goes, and see how long it has been going.
+- **65 kinds in 7 categories** (vegetables, preserves, charcuterie, cheese & dairy, drinks, bread, koji/soy/fish), each with its own code, e.g. `COP-001` Coppa, `CHD-001` Cheddar. Anything else is `FER-001`.
+- **Measurements**: dated readings of weight, pH, temperature, humidity, water activity and gravity. Shows weight loss % from the first weight, pH change, and estimated ABV ((OG − FG) × 131.25). Weight loss is a drying measure, not a safety check.
 - **Costs in rand**: line items, total, and cost per kg / L / jar / bottle from the finished yield.
 - **Tasting & review**: 1–10 scores (flavour, aroma, texture …), what worked, what to change, make again? Scores are about quality, not safety.
 - **Print QR labels**: one per jar.

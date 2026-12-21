@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { CostsSection } from '@/components/batch/costs-section';
 import { LabelSection } from '@/components/batch/label-section';
 import { PhotosSection } from '@/components/batch/photos-section';
+import { ReadingsSection } from '@/components/batch/readings-section';
 import { ReviewSection } from '@/components/batch/review-section';
 import { StatusSection } from '@/components/batch/status-section';
 import { Button, Card, Empty, Icon, Section, Screen, T } from '@/components/ui';
@@ -104,6 +105,7 @@ function BatchDetail({ batch }: { batch: Batch }) {
         ) : null}
 
         <StatusSection batch={batch} />
+        <ReadingsSection batch={batch} />
         <LabelSection batch={batch} />
         <CostsSection batch={batch} />
         <ReviewSection batch={batch} />

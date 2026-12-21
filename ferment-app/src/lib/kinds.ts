@@ -1,24 +1,120 @@
 import type { BatchStatus, ScoreKey } from './types';
 
-/** Kinds offered in the form, with the prefix used in batch references. */
-export const KINDS: { name: string; code: string }[] = [
-  { name: 'Sauerkraut', code: 'SAU' },
-  { name: 'Kimchi', code: 'KIM' },
-  { name: 'Pickles', code: 'PIC' },
-  { name: 'Preserved lemons', code: 'LEM' },
-  { name: 'Hot sauce', code: 'HOT' },
-  { name: 'Sourdough', code: 'SOU' },
-  { name: 'Kombucha', code: 'KOM' },
-  { name: 'Kefir', code: 'KEF' },
-  { name: 'Ginger beer', code: 'GIN' },
-  { name: 'Cider', code: 'CID' },
-  { name: 'Mead', code: 'MEA' },
-  { name: 'Vinegar', code: 'VIN' },
-  { name: 'Cheese', code: 'CHE' },
-  { name: 'Biltong', code: 'BIL' },
-  { name: 'Bacon', code: 'BAC' },
-  { name: 'Salami', code: 'SAL' },
+export type Kind = { name: string; code: string };
+
+/**
+ * Kinds offered in the form, grouped by category, with the prefix used in
+ * batch references. Names and codes already in use must never change:
+ * saved batches store the name, and printed labels carry the code.
+ */
+export const KIND_GROUPS: { category: string; kinds: Kind[] }[] = [
+  {
+    category: 'Vegetables & fruit',
+    kinds: [
+      { name: 'Sauerkraut', code: 'SAU' },
+      { name: 'Kimchi', code: 'KIM' },
+      { name: 'Pickles', code: 'PIC' },
+      { name: 'Fermented peppers', code: 'PEP' },
+      { name: 'Hot sauce', code: 'HOT' },
+      { name: 'Fermented garlic', code: 'GAR' },
+      { name: 'Preserved lemons', code: 'LEM' },
+      { name: 'Fermented vegetables', code: 'VEG' },
+    ],
+  },
+  {
+    category: 'Preserves',
+    kinds: [
+      { name: 'Vinegar pickles', code: 'VPK' },
+      { name: 'Jam', code: 'JAM' },
+      { name: 'Chutney', code: 'CHU' },
+      { name: 'Bottled fruit', code: 'BOT' },
+      { name: 'Dried foods', code: 'DRY' },
+      { name: 'Vinegar', code: 'VIN' },
+      { name: 'Mustard', code: 'MUS' },
+    ],
+  },
+  {
+    category: 'Charcuterie',
+    kinds: [
+      { name: 'Biltong', code: 'BIL' },
+      { name: 'Droëwors', code: 'DRO' },
+      { name: 'Salami', code: 'SAL' },
+      { name: 'Chorizo', code: 'CHO' },
+      { name: 'Prosciutto', code: 'PRO' },
+      { name: 'Pancetta', code: 'PAN' },
+      { name: 'Coppa', code: 'COP' },
+      { name: 'Guanciale', code: 'GUA' },
+      { name: 'Bresaola', code: 'BRE' },
+      { name: 'Bacon', code: 'BAC' },
+      { name: 'Pastrami', code: 'PAS' },
+      { name: 'Sausages', code: 'SSG' },
+    ],
+  },
+  {
+    category: 'Cheese & dairy',
+    kinds: [
+      { name: 'Cheddar', code: 'CHD' },
+      { name: 'Gouda', code: 'GOU' },
+      { name: 'Parmesan-style', code: 'PAR' },
+      { name: 'Mozzarella', code: 'MOZ' },
+      { name: 'Camembert', code: 'CAM' },
+      { name: 'Brie', code: 'BRI' },
+      { name: 'Blue cheese', code: 'BLU' },
+      { name: 'Feta', code: 'FET' },
+      { name: 'Halloumi', code: 'HAL' },
+      { name: 'Ricotta', code: 'RIC' },
+      { name: 'Cream cheese', code: 'CRC' },
+      { name: 'Cottage cheese', code: 'COT' },
+      { name: 'Cheese', code: 'CHE' },
+      { name: 'Cultured butter', code: 'BUT' },
+      { name: 'Ghee', code: 'GHE' },
+      { name: 'Yoghurt', code: 'YOG' },
+      { name: 'Kefir', code: 'KEF' },
+      { name: 'Crème fraîche', code: 'CRF' },
+    ],
+  },
+  {
+    category: 'Drinks',
+    kinds: [
+      { name: 'Kombucha', code: 'KOM' },
+      { name: 'Water kefir', code: 'WKF' },
+      { name: 'Ginger beer', code: 'GIN' },
+      { name: 'Fruit soda', code: 'SOD' },
+      { name: 'Cider', code: 'CID' },
+      { name: 'Pear cider', code: 'PRY' },
+      { name: 'Fruit wine', code: 'FWN' },
+      { name: 'Wine', code: 'WIN' },
+      { name: 'Mead', code: 'MEA' },
+      { name: 'Beer', code: 'BEE' },
+    ],
+  },
+  {
+    category: 'Bread',
+    kinds: [
+      { name: 'Sourdough', code: 'SOU' },
+      { name: 'Sourdough bread', code: 'BRD' },
+      { name: 'Pizza dough', code: 'PIZ' },
+      { name: 'Preferment', code: 'PRE' },
+    ],
+  },
+  {
+    category: 'Koji, soy & fish',
+    kinds: [
+      { name: 'Miso', code: 'MIS' },
+      { name: 'Koji', code: 'KOJ' },
+      { name: 'Tempeh', code: 'TEM' },
+      { name: 'Natto', code: 'NAT' },
+      { name: 'Soy sauce', code: 'SOY' },
+      { name: 'Fish sauce', code: 'FSH' },
+    ],
+  },
 ];
+
+export const KINDS: Kind[] = KIND_GROUPS.flatMap((g) => g.kinds);
+
+export function categoryOf(kind: string): string | undefined {
+  return KIND_GROUPS.find((g) => g.kinds.some((k) => k.name === kind))?.category;
+}
 
 const OTHER_CODE = 'FER';
 

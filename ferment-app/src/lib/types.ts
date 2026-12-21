@@ -33,6 +33,23 @@ export type CostItem = {
   rand: number;
 };
 
+/** One dated set of measurements. Every value is optional: record what you measured. */
+export type Reading = {
+  id: string;
+  /** yyyy-mm-dd */
+  date: string;
+  weightG?: number;
+  ph?: number;
+  tempC?: number;
+  /** Relative humidity, % */
+  humidity?: number;
+  /** Water activity, 0–1 */
+  aw?: number;
+  /** Specific gravity, e.g. 1.050 */
+  gravity?: number;
+  note?: string;
+};
+
 export type Batch = {
   /** Internal key; never shown as the batch reference. */
   id: string;
@@ -57,6 +74,8 @@ export type Batch = {
   yieldAmount?: number;
   yieldUnit?: string;
   review: Review;
+  /** Measurements over time, oldest first. */
+  readings: Reading[];
   createdAt: string;
   updatedAt: string;
 };

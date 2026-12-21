@@ -4,7 +4,7 @@ import { Pressable, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDate, today } from '@/lib/dates';
-import { KINDS } from '@/lib/kinds';
+import { categoryOf, KIND_GROUPS } from '@/lib/kinds';
 import type { BatchInput } from '@/lib/types';
 
 import { DateField } from './date-field';
@@ -46,12 +46,7 @@ export function BatchForm({
         <T variant="label" muted>
           Kind
         </T>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs }}>
-          {KINDS.map((k) => (
-            <Chip key={k.name} label={k.name} selected={v.kind === k.name} onPress={() => set('kind', k.name)} />
-          ))}
-          <Chip label="Other" selected={v.kind === ''} onPress={() => set('kind', '')} />
-        </View>
+        <KindPicker value={v.kind} onChange={(k) => set('kind', k)} />
         {refPreview ? (
           <T variant="small" muted>
             Batch reference: {refPreview(v.kind)}
@@ -82,6 +77,34 @@ export function BatchForm({
       {!canSave ? (
         <T variant="small" muted>
           Give it a name and a valid start date.
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** Pick a category first, then a kind within it, so 65 kinds stay tidy. */
+function KindPicker({ value, onChange }: { value: string; onChange: (kind: string) => void }) {
+  const [category, setCategory] = useState(categoryOf(value) ?? KIND_GROUPS[0].category);
+  const group = KIND_GROUPS.find((g) => g.category === category) ?? KIND_GROUPS[0];
+  const wrap = { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs } as const;
+
+  return (
+    <View style={{ gap: Spacing.sm }}>
+      <View style={wrap}>
+        {KIND_GROUPS.map((g) => (
+          <Chip key={g.category} label={g.category} selected={g.category === category} onPress={() => setCategory(g.category)} />
+        ))}
+      </View>
+      <View style={wrap}>
+        {group.kinds.map((k) => (
+          <Chip key={k.name} label={k.name} selected={value === k.name} onPress={() => onChange(k.name)} />
+        ))}
+        <Chip label="Other" selected={value === ''} onPress={() => onChange('')} />
+      </View>
+      {value ? (
+        <T variant="small" muted>
+          Chosen: {value}
         </T>
       ) : null}
     </View>
