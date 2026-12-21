@@ -11,15 +11,15 @@ export default function EditBatchScreen() {
   if (!batch) {
     return (
       <Screen>
-        <Empty icon="alert-circle-outline" title="Batch not found" body={`No batch with code ${id} on this phone.`} />
+        <Empty icon="alert-circle-outline" title="Not found" body="This ferment isn't on this phone." />
       </Screen>
     );
   }
-  const { id: _id, log: _log, reminders: _r, createdAt: _c, updatedAt: _u, ...input } = batch;
+  const { name, kind, startDate, ingredients, notes } = batch;
   return (
     <Screen>
       <BatchForm
-        initial={input}
+        initial={{ name, kind, startDate, ingredients, notes }}
         submitLabel="Save changes"
         onSubmit={(v) => {
           updateBatch(batch.id, v);

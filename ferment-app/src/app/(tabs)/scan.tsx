@@ -7,10 +7,10 @@ import { Button, Card, Field, Row, Screen, T } from '@/components/ui';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { normalizeCode } from '@/lib/ids';
-import { parseBatchQr } from '@/lib/qr';
+import { refFromScan } from '@/lib/qr';
 import { useStore } from '@/lib/store';
 
-type Result = { kind: 'missing'; id: string } | { kind: 'foreign'; text: string } | null;
+type Result = { kind: 'label' | 'foreign' | 'notfound'; text: string } | null;
 
 export default function ScanScreen() {
   const t = useTheme();
@@ -31,12 +31,10 @@ export default function ScanScreen() {
 
   const open = useCallback(
     (id: string) => {
-      if (getBatch(id)) {
-        setResult(null);
-        router.push(`/batch/${id}`);
-      } else {
-        setResult({ kind: 'missing', id });
-      }
+      if (!getBatch(id)) return false;
+      setResult(null);
+      router.push(`/batch/${id}`);
+      return true;
     },
     [getBatch],
   );
@@ -45,18 +43,24 @@ export default function ScanScreen() {
     ({ data }: BarcodeScanningResult) => {
       if (lock.current) return;
       lock.current = true;
-      const id = parseBatchQr(data);
-      if (id) open(id);
-      else setResult({ kind: 'foreign', text: data });
+      const id = refFromScan(data);
+      // One of your own jars: open its full record. Otherwise show what the label says.
+      if (id && open(id)) return;
+      setResult({ kind: id ? 'label' : 'foreign', text: data });
       // Let the same code be scanned again after a pause.
       setTimeout(() => (lock.current = false), 2000);
     },
     [open],
   );
 
+  const openCode = () => {
+    const id = normalizeCode(code);
+    if (id && !open(id)) setResult({ kind: 'notfound', text: `No ferment with code ${id} on this phone.` });
+  };
+
   return (
     <Screen>
-      <T muted>Point the camera at a jar’s QR label to open that batch.</T>
+      <T muted>Point the camera at a jar’s label. Your own ferments open straight away.</T>
 
       {!permission ? null : permission.granted ? (
         <View style={[styles.cameraWrap, { borderColor: t.border }]}>
@@ -84,26 +88,23 @@ export default function ScanScreen() {
         </Card>
       )}
 
-      {result?.kind === 'missing' ? (
+      {result ? (
         <Card>
-          <T variant="heading">Batch {result.id} isn’t on this phone</T>
-          <T muted>
-            The label is one of ours, but its record isn’t stored here. Batches are saved on the phone that created the
-            label. To view it here, export a backup on that phone and import it under Tools → Backup.
+          <T variant="heading">
+            {result.kind === 'label' ? 'Ferment label' : result.kind === 'notfound' ? 'Not found' : 'Not a ferment label'}
           </T>
-        </Card>
-      ) : null}
-      {result?.kind === 'foreign' ? (
-        <Card>
-          <T variant="heading">Not a ferment label</T>
-          <T muted>This QR code contains:</T>
+          {result.kind === 'label' ? (
+            <T muted>This jar isn’t in your records on this phone, but here is what its label says:</T>
+          ) : result.kind === 'foreign' ? (
+            <T muted>This QR code contains:</T>
+          ) : null}
           <T selectable>{result.text}</T>
         </Card>
       ) : null}
 
       <Card>
         <T variant="heading">Enter a code instead</T>
-        <T muted>Each label shows its 8-character code under the QR.</T>
+        <T muted>Each label shows an 8-character code under the QR.</T>
         <Row>
           <View style={{ flex: 1 }}>
             <Field
@@ -113,11 +114,11 @@ export default function ScanScreen() {
               autoCapitalize="characters"
               autoCorrect={false}
               placeholder="e.g. K7Q2MXRA"
-              onSubmitEditing={() => code && open(normalizeCode(code))}
+              onSubmitEditing={openCode}
             />
           </View>
         </Row>
-        <Button title="Open" variant="secondary" disabled={!code.trim()} onPress={() => open(normalizeCode(code))} />
+        <Button title="Open" variant="secondary" disabled={!code.trim()} onPress={openCode} />
       </Card>
     </Screen>
   );

@@ -18,7 +18,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Batches',
+          title: 'My ferments',
           tabBarIcon: ({ color, size }) => <Ionicons name="flask-outline" color={color as string} size={size} />,
         }}
       />
@@ -27,20 +27,6 @@ export default function TabsLayout() {
         options={{
           title: 'Scan',
           tabBarIcon: ({ color, size }) => <Ionicons name="qr-code-outline" color={color as string} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="guides"
-        options={{
-          title: 'Guides',
-          tabBarIcon: ({ color, size }) => <Ionicons name="book-outline" color={color as string} size={size} />,
-        }}
-      />
-      <Tabs.Screen
-        name="tools"
-        options={{
-          title: 'Tools',
-          tabBarIcon: ({ color, size }) => <Ionicons name="calculator-outline" color={color as string} size={size} />,
         }}
       />
     </Tabs>

@@ -1,24 +1,9 @@
-import * as Notifications from 'expo-notifications';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, router } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Platform, useColorScheme } from 'react-native';
+import { useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
 import { StoreProvider } from '@/lib/store';
-
-function useNotificationTaps() {
-  const response = Notifications.useLastNotificationResponse();
-  useEffect(() => {
-    const url = response?.notification.request.content.data?.url;
-    if (typeof url === 'string') router.push(url as never);
-  }, [response]);
-}
-
-function NotificationTaps() {
-  useNotificationTaps();
-  return null;
-}
 
 export default function RootLayout() {
   const scheme = useColorScheme();
@@ -32,15 +17,12 @@ export default function RootLayout() {
   return (
     <StoreProvider>
       <ThemeProvider value={theme}>
-        {Platform.OS !== 'web' ? <NotificationTaps /> : null}
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="batch/new" options={{ title: 'New batch', presentation: 'modal' }} />
-          <Stack.Screen name="batch/[id]/index" options={{ title: 'Batch' }} />
-          <Stack.Screen name="batch/[id]/edit" options={{ title: 'Edit batch', presentation: 'modal' }} />
-          <Stack.Screen name="guide/[slug]" options={{ title: 'Guide' }} />
-          <Stack.Screen name="labels" options={{ title: 'Print labels' }} />
+          <Stack.Screen name="batch/new" options={{ title: 'New ferment', presentation: 'modal' }} />
+          <Stack.Screen name="batch/[id]/index" options={{ title: 'Ferment' }} />
+          <Stack.Screen name="batch/[id]/edit" options={{ title: 'Edit ferment', presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>
     </StoreProvider>

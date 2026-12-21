@@ -5,50 +5,31 @@ import { ActivityIndicator, Pressable, View } from 'react-native';
 import { BatchCard } from '@/components/batch-card';
 import { Button, Chip, Empty, Field, Icon, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { typeName } from '@/data/guides';
 import { useTheme } from '@/hooks/use-theme';
 import { useStore } from '@/lib/store';
-import type { BatchStatus } from '@/lib/types';
 
-type Filter = BatchStatus | 'all';
-
-export default function BatchesScreen() {
+export default function FermentsScreen() {
   const { batches, ready } = useStore();
   const t = useTheme();
-  const [filter, setFilter] = useState<Filter>('active');
+  const [showDone, setShowDone] = useState(false);
   const [query, setQuery] = useState('');
 
+  const active = batches.filter((b) => !b.endDate).length;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return batches
-      .filter((b) => filter === 'all' || b.status === filter)
-      .filter(
-        (b) =>
-          !q ||
-          b.name.toLowerCase().includes(q) ||
-          b.id.toLowerCase().includes(q) ||
-          typeName(b.type).toLowerCase().includes(q) ||
-          b.ingredients.toLowerCase().includes(q),
-      )
+      .filter((b) => (showDone ? !!b.endDate : !b.endDate))
+      .filter((b) => !q || [b.name, b.kind, b.ingredients, b.id].some((s) => s.toLowerCase().includes(q)))
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
-  }, [batches, filter, query]);
-
-  const counts = useMemo(() => {
-    const c = { active: 0, done: 0, discarded: 0 };
-    batches.forEach((b) => c[b.status]++);
-    return c;
-  }, [batches]);
+  }, [batches, showDone, query]);
 
   return (
     <>
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable
-              accessibilityLabel="New batch"
-              onPress={() => router.push('/batch/new')}
-              style={{ paddingHorizontal: Spacing.lg }}>
-              <Icon name="add-circle" size={28} color={t.tint} />
+            <Pressable accessibilityLabel="New ferment" onPress={() => router.push('/batch/new')} style={{ paddingHorizontal: Spacing.lg }}>
+              <Icon name="add-circle" size={30} color={t.tint} />
             </Pressable>
           ),
         }}
@@ -60,34 +41,22 @@ export default function BatchesScreen() {
           <Empty
             icon="flask-outline"
             title="No ferments yet"
-            body="Start a batch to track it, log tastings and print a QR label for the jar. Scanning the label brings you straight back here.">
-            <Button title="Start a batch" icon="add" onPress={() => router.push('/batch/new')} />
+            body="Add one, take a photo, and print its QR label. Any phone can scan the label to see what's in the jar and when it started.">
+            <Button title="New ferment" icon="add" onPress={() => router.push('/batch/new')} />
           </Empty>
         ) : (
           <>
-            <Field
-              label="Search"
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Name, type, ingredient or label code"
-              autoCorrect={false}
-            />
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm }}>
-              <Chip label={`Active (${counts.active})`} selected={filter === 'active'} onPress={() => setFilter('active')} />
-              <Chip label={`Finished (${counts.done})`} selected={filter === 'done'} onPress={() => setFilter('done')} />
-              <Chip
-                label={`Discarded (${counts.discarded})`}
-                selected={filter === 'discarded'}
-                onPress={() => setFilter('discarded')}
-              />
-              <Chip label="All" selected={filter === 'all'} onPress={() => setFilter('all')} />
+            <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
+              <Chip label={`Fermenting (${active})`} selected={!showDone} onPress={() => setShowDone(false)} />
+              <Chip label={`Finished (${batches.length - active})`} selected={showDone} onPress={() => setShowDone(true)} />
             </View>
+            {batches.length > 5 ? <Field label="Search" value={query} onChangeText={setQuery} placeholder="Name, kind or ingredient" /> : null}
             {shown.length === 0 ? (
-              <Empty icon="search-outline" title="Nothing here" body="No batches match this filter." />
+              <Empty icon="search-outline" title="Nothing here" body={showDone ? 'No finished ferments yet.' : 'Nothing fermenting right now.'} />
             ) : (
               shown.map((b) => <BatchCard key={b.id} batch={b} />)
             )}
-            <Button title="Start a batch" icon="add" onPress={() => router.push('/batch/new')} />
+            <Button title="New ferment" icon="add" onPress={() => router.push('/batch/new')} />
           </>
         )}
       </Screen>

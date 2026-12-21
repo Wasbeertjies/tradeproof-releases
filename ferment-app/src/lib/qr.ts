@@ -1,25 +1,37 @@
 import QRCode from 'qrcode';
 
-import { normalizeCode } from './ids';
+import { formatDate } from './dates';
+import type { Batch } from './types';
 
 /**
- * The label QR holds a link in the app's own URL scheme. Scanning it in the
- * app opens the batch; scanning it with the phone's camera app offers to open
- * this app at the same screen (expo-router maps ferment://batch/ID to
- * src/app/batch/[id].tsx).
+ * The label QR holds plain text, so ANY phone's camera shows the details
+ * with no app and no internet. The last line ("Ref: …") lets this app's
+ * own scanner open the full record (photos, notes) on your phone.
  */
-export const QR_SCHEME = 'ferment';
+const MAX_INGREDIENTS = 220;
 
-export function batchQrValue(id: string): string {
-  return `${QR_SCHEME}://batch/${id}`;
+export function labelText(b: Pick<Batch, 'id' | 'name' | 'kind' | 'startDate' | 'ingredients'>): string {
+  const ingredients = b.ingredients
+    .split(/\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(', ');
+  const short = ingredients.length > MAX_INGREDIENTS ? `${ingredients.slice(0, MAX_INGREDIENTS - 1).trimEnd()}…` : ingredients;
+  return [
+    b.name,
+    b.kind ? `Type: ${b.kind}` : null,
+    `Started: ${formatDate(b.startDate)}`,
+    short ? `Contains: ${short}` : null,
+    `Ref: ${b.id}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
-/** Extracts a batch ID from scanned QR text; null if it isn't one of ours. */
-export function parseBatchQr(data: string): string | null {
-  const text = data.trim();
-  const m = /^ferment:\/\/+(?:--\/)?batch\/([0-9A-Za-z]{4,16})\/?$/i.exec(text);
-  if (m) return normalizeCode(m[1]);
-  return null;
+/** Finds our reference code in scanned text; null if it isn't one of our labels. */
+export function refFromScan(text: string): string | null {
+  const m = /(?:^|\n)Ref:\s*([0-9A-Z]{8})\s*$/m.exec(text.trim());
+  return m ? m[1] : null;
 }
 
 /** Module matrix for a QR code; true = dark. */
@@ -35,7 +47,6 @@ export function qrMatrix(value: string): boolean[][] {
   return rows;
 }
 
-/** SVG path data drawing each dark module as a 1×1 square, with a quiet-zone margin. */
 export function qrPath(matrix: boolean[][], margin: number): string {
   let d = '';
   matrix.forEach((row, y) => {
@@ -51,5 +62,5 @@ export function qrSvg(value: string, sizeCss: string): string {
   const matrix = qrMatrix(value);
   const margin = 2;
   const dim = matrix.length + margin * 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="${sizeCss}" height="${sizeCss}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${qrPath(matrix, margin)}" fill="#000"/></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" width="${sizeCss}" height="${sizeCss}"><rect width="100%" height="100%" fill="#fff"/><path d="${qrPath(matrix, margin)}" fill="#000"/></svg>`;
 }
