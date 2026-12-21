@@ -10,7 +10,11 @@ import type { Batch } from './types';
  */
 const MAX_INGREDIENTS = 220;
 
-export function labelText(b: Pick<Batch, 'id' | 'name' | 'kind' | 'startDate' | 'ingredients'>): string {
+/**
+ * Text for one container's label. `labelRef` is the batch reference, or a
+ * container reference such as "SAU-001-J02".
+ */
+export function labelText(b: Pick<Batch, 'name' | 'kind' | 'startDate' | 'ingredients'>, labelRef: string): string {
   const ingredients = b.ingredients
     .split(/\n+/)
     .map((s) => s.trim())
@@ -22,15 +26,15 @@ export function labelText(b: Pick<Batch, 'id' | 'name' | 'kind' | 'startDate' | 
     b.kind ? `Type: ${b.kind}` : null,
     `Started: ${formatDate(b.startDate)}`,
     short ? `Contains: ${short}` : null,
-    `Ref: ${b.id}`,
+    `Ref: ${labelRef}`,
   ]
     .filter(Boolean)
     .join('\n');
 }
 
-/** Finds our reference code in scanned text; null if it isn't one of our labels. */
+/** The "Ref:" line of a scanned label, e.g. "SAU-001-J02"; null if it isn't one of our labels. */
 export function refFromScan(text: string): string | null {
-  const m = /(?:^|\n)Ref:\s*([0-9A-Z]{8})\s*$/m.exec(text.trim());
+  const m = /(?:^|\n)Ref:\s*([0-9A-Z-]{4,20})\s*$/m.exec(text.trim());
   return m ? m[1] : null;
 }
 

@@ -1,38 +1,60 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
+import { today } from './dates';
 import { makeId } from './ids';
-import type { Batch, BatchInput } from './types';
+import { isEnded, nextRef, STATUSES } from './kinds';
+import type { Batch, BatchInput, BatchStatus } from './types';
 
 const STORAGE_KEY = 'ferment.batches.v2';
+
+type BatchPatch = Partial<Omit<Batch, 'id' | 'ref' | 'createdAt'>>;
 
 type Store = {
   ready: boolean;
   batches: Batch[];
   getBatch: (id: string) => Batch | undefined;
+  /** Finds a batch from a scanned or typed reference: "SAU-001", "SAU-001-J02", or an old 8-letter code. */
+  findByRef: (ref: string) => Batch | undefined;
   createBatch: (input: BatchInput) => Batch;
-  updateBatch: (id: string, patch: Partial<Omit<Batch, 'id' | 'createdAt'>>) => void;
+  updateBatch: (id: string, patch: BatchPatch) => void;
+  setStatus: (id: string, status: BatchStatus) => void;
   deleteBatch: (id: string) => void;
 };
 
 const StoreContext = createContext<Store | null>(null);
 
-function isBatch(x: unknown): x is Batch {
+function isStoredBatch(x: unknown): x is Batch {
   if (!x || typeof x !== 'object') return false;
   const b = x as Record<string, unknown>;
   return typeof b.id === 'string' && typeof b.name === 'string' && typeof b.startDate === 'string';
 }
 
-function sanitize(b: Batch): Batch {
-  return {
-    ...b,
-    kind: b.kind ?? '',
-    ingredients: b.ingredients ?? '',
-    notes: b.notes ?? '',
-    photos: Array.isArray(b.photos) ? b.photos : [],
-    createdAt: b.createdAt ?? new Date().toISOString(),
-    updatedAt: b.updatedAt ?? new Date().toISOString(),
-  };
+/** Fills in fields added in later versions, so older saved records keep working. */
+function upgrade(stored: Batch[]): Batch[] {
+  const refs: string[] = stored.map((b) => b.ref).filter(Boolean);
+  // Oldest first, so references are numbered in the order batches were made.
+  const oldestFirst = [...stored].sort((a, b) => (a.createdAt ?? '').localeCompare(b.createdAt ?? ''));
+  const upgraded = oldestFirst.map((b): Batch => {
+    const ref = b.ref || nextRef(b.kind ?? '', refs);
+    if (!b.ref) refs.push(ref);
+    const status: BatchStatus = STATUSES.includes(b.status) ? b.status : b.endDate ? 'Completed' : 'Fermenting';
+    return {
+      ...b,
+      ref,
+      status,
+      kind: b.kind ?? '',
+      containers: b.containers ?? 1,
+      ingredients: b.ingredients ?? '',
+      notes: b.notes ?? '',
+      photos: b.photos ?? [],
+      costs: b.costs ?? [],
+      review: b.review ?? { scores: {}, worked: '', didNotWork: '', changeNextTime: '' },
+      createdAt: b.createdAt ?? new Date().toISOString(),
+      updatedAt: b.updatedAt ?? new Date().toISOString(),
+    };
+  });
+  return upgraded.reverse();
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -45,7 +67,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (!raw) return;
         const parsed: unknown = JSON.parse(raw);
-        if (Array.isArray(parsed)) setBatches(parsed.filter(isBatch).map(sanitize));
+        if (Array.isArray(parsed)) setBatches(upgrade(parsed.filter(isStoredBatch)));
       })
       .catch((e) => console.warn('Could not load ferments', e))
       .finally(() => {
@@ -68,16 +90,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ready,
       batches,
       getBatch: (id) => batches.find((b) => b.id === id),
+      findByRef: (ref) => {
+        const wanted = ref.trim().toUpperCase().replace(/-J\d+$/, '');
+        return batches.find((b) => b.ref === wanted || b.id === wanted);
+      },
       createBatch: (input) => {
-        const taken = new Set(batches.map((b) => b.id));
-        let id = makeId();
-        while (taken.has(id)) id = makeId();
         const now = new Date().toISOString();
-        const batch: Batch = { ...input, id, photos: [], createdAt: now, updatedAt: now };
+        const batch: Batch = {
+          ...input,
+          id: makeId(),
+          ref: nextRef(input.kind, batches.map((b) => b.ref)),
+          status: 'Fermenting',
+          photos: [],
+          costs: [],
+          review: { scores: {}, worked: '', didNotWork: '', changeNextTime: '' },
+          createdAt: now,
+          updatedAt: now,
+        };
         setBatches((prev) => [batch, ...prev]);
         return batch;
       },
       updateBatch,
+      setStatus: (id, status) => {
+        const current = batches.find((b) => b.id === id);
+        // Keep the original end date when moving between finished statuses (e.g. Completed → Failed).
+        const endDate = isEnded(status) ? (current?.endDate ?? today()) : undefined;
+        updateBatch(id, { status, endDate });
+      },
       deleteBatch: (id) => setBatches((prev) => prev.filter((b) => b.id !== id)),
     }),
     [batches, ready, updateBatch],

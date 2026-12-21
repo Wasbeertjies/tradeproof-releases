@@ -6,6 +6,7 @@ import { BatchCard } from '@/components/batch-card';
 import { Button, Chip, Empty, Field, Icon, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { isEnded } from '@/lib/kinds';
 import { useStore } from '@/lib/store';
 
 export default function FermentsScreen() {
@@ -14,12 +15,12 @@ export default function FermentsScreen() {
   const [showDone, setShowDone] = useState(false);
   const [query, setQuery] = useState('');
 
-  const active = batches.filter((b) => !b.endDate).length;
+  const active = batches.filter((b) => !isEnded(b.status)).length;
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return batches
-      .filter((b) => (showDone ? !!b.endDate : !b.endDate))
-      .filter((b) => !q || [b.name, b.kind, b.ingredients, b.id].some((s) => s.toLowerCase().includes(q)))
+      .filter((b) => isEnded(b.status) === showDone)
+      .filter((b) => !q || [b.name, b.kind, b.ingredients, b.ref].some((s) => s.toLowerCase().includes(q)))
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
   }, [batches, showDone, query]);
 
@@ -47,12 +48,12 @@ export default function FermentsScreen() {
         ) : (
           <>
             <View style={{ flexDirection: 'row', gap: Spacing.sm }}>
-              <Chip label={`Fermenting (${active})`} selected={!showDone} onPress={() => setShowDone(false)} />
+              <Chip label={`In progress (${active})`} selected={!showDone} onPress={() => setShowDone(false)} />
               <Chip label={`Finished (${batches.length - active})`} selected={showDone} onPress={() => setShowDone(true)} />
             </View>
-            {batches.length > 5 ? <Field label="Search" value={query} onChangeText={setQuery} placeholder="Name, kind or ingredient" /> : null}
+            {batches.length > 5 ? <Field label="Search" value={query} onChangeText={setQuery} placeholder="Name, kind, ingredient or reference" /> : null}
             {shown.length === 0 ? (
-              <Empty icon="search-outline" title="Nothing here" body={showDone ? 'No finished ferments yet.' : 'Nothing fermenting right now.'} />
+              <Empty icon="search-outline" title="Nothing here" body={showDone ? 'No finished ferments yet.' : 'Nothing in progress right now.'} />
             ) : (
               shown.map((b) => <BatchCard key={b.id} batch={b} />)
             )}

@@ -6,7 +6,6 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Card, Field, Row, Screen, T } from '@/components/ui';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { normalizeCode } from '@/lib/ids';
 import { refFromScan } from '@/lib/qr';
 import { useStore } from '@/lib/store';
 
@@ -14,7 +13,7 @@ type Result = { kind: 'label' | 'foreign' | 'notfound'; text: string } | null;
 
 export default function ScanScreen() {
   const t = useTheme();
-  const { getBatch } = useStore();
+  const { findByRef } = useStore();
   const [permission, requestPermission] = useCameraPermissions();
   const [focused, setFocused] = useState(false);
   const [result, setResult] = useState<Result>(null);
@@ -29,24 +28,26 @@ export default function ScanScreen() {
     }, []),
   );
 
+  /** Opens the batch for a reference; false if it isn't on this phone. */
   const open = useCallback(
-    (id: string) => {
-      if (!getBatch(id)) return false;
+    (ref: string) => {
+      const batch = findByRef(ref);
+      if (!batch) return false;
       setResult(null);
-      router.push(`/batch/${id}`);
+      router.push(`/batch/${batch.id}`);
       return true;
     },
-    [getBatch],
+    [findByRef],
   );
 
   const onScanned = useCallback(
     ({ data }: BarcodeScanningResult) => {
       if (lock.current) return;
       lock.current = true;
-      const id = refFromScan(data);
+      const ref = refFromScan(data);
       // One of your own jars: open its full record. Otherwise show what the label says.
-      if (id && open(id)) return;
-      setResult({ kind: id ? 'label' : 'foreign', text: data });
+      if (ref && open(ref)) return;
+      setResult({ kind: ref ? 'label' : 'foreign', text: data });
       // Let the same code be scanned again after a pause.
       setTimeout(() => (lock.current = false), 2000);
     },
@@ -54,8 +55,8 @@ export default function ScanScreen() {
   );
 
   const openCode = () => {
-    const id = normalizeCode(code);
-    if (id && !open(id)) setResult({ kind: 'notfound', text: `No ferment with code ${id} on this phone.` });
+    const ref = code.trim().toUpperCase();
+    if (ref && !open(ref)) setResult({ kind: 'notfound', text: `No batch ${ref} on this phone.` });
   };
 
   return (
@@ -103,17 +104,17 @@ export default function ScanScreen() {
       ) : null}
 
       <Card>
-        <T variant="heading">Enter a code instead</T>
-        <T muted>Each label shows an 8-character code under the QR.</T>
+        <T variant="heading">Enter a reference instead</T>
+        <T muted>Type the reference printed on the label, e.g. SAU-001.</T>
         <Row>
           <View style={{ flex: 1 }}>
             <Field
-              label="Label code"
+              label="Reference"
               value={code}
               onChangeText={setCode}
               autoCapitalize="characters"
               autoCorrect={false}
-              placeholder="e.g. K7Q2MXRA"
+              placeholder="e.g. SAU-001"
               onSubmitEditing={openCode}
             />
           </View>

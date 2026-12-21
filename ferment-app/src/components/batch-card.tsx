@@ -5,13 +5,14 @@ import { View } from 'react-native';
 import { Radius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { fermentAge, formatDate } from '@/lib/dates';
+import { isEnded } from '@/lib/kinds';
 import type { Batch } from '@/lib/types';
 
 import { Card, Icon, Row, T } from './ui';
 
 export function BatchCard({ batch }: { batch: Batch }) {
   const t = useTheme();
-  const done = !!batch.endDate;
+  const ended = isEnded(batch.status);
   const cover = batch.photos[0];
   return (
     <Card onPress={() => router.push(`/batch/${batch.id}`)}>
@@ -29,10 +30,10 @@ export function BatchCard({ batch }: { batch: Batch }) {
             {batch.name}
           </T>
           <T muted numberOfLines={1}>
-            {[batch.kind, `started ${formatDate(batch.startDate)}`].filter(Boolean).join(' · ')}
+            {batch.ref} · started {formatDate(batch.startDate)}
           </T>
-          <T variant="small" color={done ? t.textSecondary : t.tint} style={{ fontWeight: '600' }}>
-            {done ? `Finished · fermented ${fermentAge(batch.startDate, batch.endDate)}` : `Fermenting · ${fermentAge(batch.startDate)}`}
+          <T variant="small" color={ended ? t.textSecondary : t.tint} style={{ fontWeight: '600' }}>
+            {batch.status} · {fermentAge(batch.startDate, batch.endDate)}
           </T>
         </View>
         <Icon name="chevron-forward" size={18} color={t.textSecondary} />

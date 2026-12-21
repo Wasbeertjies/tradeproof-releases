@@ -1,19 +1,65 @@
-export type Batch = {
-  /** Short reference printed on the label, e.g. "K7Q2MXRA". */
+export type BatchStatus =
+  | 'Planned'
+  | 'Preparing'
+  | 'Fermenting'
+  | 'Curing'
+  | 'Drying'
+  | 'Smoking'
+  | 'Ageing'
+  | 'Conditioning'
+  | 'Refrigerated'
+  | 'Completed'
+  | 'On hold'
+  | 'Requires investigation'
+  | 'Failed'
+  | 'Discarded';
+
+export type ScoreKey = 'Flavour' | 'Aroma' | 'Texture' | 'Appearance' | 'Acidity' | 'Salt balance' | 'Complexity' | 'Overall';
+
+/** Sensory evaluation. Deliberately separate from any safety judgement. */
+export type Review = {
+  /** 1–10 per characteristic; missing = not scored. */
+  scores: Partial<Record<ScoreKey, number>>;
+  worked: string;
+  didNotWork: string;
+  changeNextTime: string;
+  makeAgain?: boolean;
+};
+
+export type CostItem = {
   id: string;
+  item: string;
+  /** Rand, as entered by the user. */
+  rand: number;
+};
+
+export type Batch = {
+  /** Internal key; never shown as the batch reference. */
+  id: string;
+  /** Batch reference, e.g. "SAU-001". Fixed once created, because labels carry it. */
+  ref: string;
   name: string;
-  /** e.g. "Sourdough", "Sauerkraut" — free text, with quick picks in the form. */
+  /** e.g. "Sauerkraut"; decides the reference prefix. */
   kind: string;
+  status: BatchStatus;
   /** yyyy-mm-dd */
   startDate: string;
-  /** yyyy-mm-dd, set when marked finished */
+  /** yyyy-mm-dd, set when the status becomes Completed, Failed or Discarded. */
   endDate?: string;
+  /** Number of jars/bottles; each gets its own label, e.g. SAU-001-J01. */
+  containers: number;
   ingredients: string;
   notes: string;
   /** Local file URIs, newest first. */
   photos: string[];
+  costs: CostItem[];
+  /** Finished yield, e.g. 2.4 with unit "kg". */
+  yieldAmount?: number;
+  yieldUnit?: string;
+  review: Review;
   createdAt: string;
   updatedAt: string;
 };
 
-export type BatchInput = Pick<Batch, 'name' | 'kind' | 'startDate' | 'ingredients' | 'notes'>;
+/** The fields the new/edit form controls. */
+export type BatchInput = Pick<Batch, 'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'notes'>;

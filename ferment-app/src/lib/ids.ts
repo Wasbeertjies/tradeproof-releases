@@ -1,4 +1,4 @@
-// No 0/O, 1/I/L, so a code is easy to read off a label and type in by hand.
+// Internal batch keys. No 0/O, 1/I/L, so old labels that printed them stay easy to type.
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 export function makeId(length = 8): string {
@@ -9,6 +9,3 @@ export function makeId(length = 8): string {
   return out;
 }
 
-export function normalizeCode(code: string): string {
-  return code.trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
-}

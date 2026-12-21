@@ -2,10 +2,13 @@
 
 A simple Android app for keeping track of your ferments: sourdough, kraut, kombucha, anything.
 
-- **Add a ferment**: name, kind, start date, what's in it, notes.
-- **Take photos** of it as it goes.
-- **See how long it's been fermenting** ("12 days", or how long it took once finished).
-- **Print a QR label** for the jar.
+- **Add a batch**: name, kind, start date, number of jars, what's in it, notes.
+- **Batch references**: each batch gets one like `SAU-001` (prefix from the kind), and each jar its own, like `SAU-001-J02`. References never change once given.
+- **Status**: Planned, Fermenting, Curing, Ageing … Completed, Failed, Discarded. Failed and discarded batches stay on record.
+- **Take photos** of it as it goes, and see how long it has been going.
+- **Costs in rand**: line items, total, and cost per kg / L / jar / bottle from the finished yield.
+- **Tasting & review**: 1–10 scores (flavour, aroma, texture …), what worked, what to change, make again? Scores are about quality, not safety.
+- **Print QR labels**: one per jar.
 
 Everything is stored on your phone only. There is no account, server, or internet needed.
 
@@ -14,26 +17,22 @@ Everything is stored on your phone only. There is no account, server, or interne
 The QR code holds plain text, like:
 
 ```
-Rye sourdough starter
-Type: Sourdough
-Started: 19 Dec 2026
-Contains: Rye flour, Water
-Ref: AHAC44BB
+Red cabbage kraut
+Type: Sauerkraut
+Started: 21 Dec 2026
+Contains: 1.2 kg red cabbage, 24 g salt (2%)
+Ref: SAU-002-J02
 ```
 
 Any phone's normal camera shows that text when pointed at the label. No app or internet is needed. Your own app's **Scan** tab goes one step further and opens the full record with photos and notes.
 
 The label doesn't change after printing. If you edit the name, date or ingredients, print a new one. Ingredients are shortened on the label after about 220 characters so the code stays easy to scan.
 
-## Install it on your Android phone
+## Installing and updating
 
-GitHub builds the app for you (workflow: `.github/workflows/ferment-android-apk.yml`):
-
-1. On GitHub, open the repository's **Actions** tab, then **Ferment Keeper APK**, then the latest green run.
-2. Under **Artifacts**, download `ferment-keeper-apk`, then unzip it to get `ferment-keeper.apk`.
-3. Open the `.apk` on your phone. Android will ask you to allow installing apps from your browser or file manager; allow it once.
-
-Each change to `ferment-app/` builds a new APK automatically. You can also start a build from the Actions tab with **Run workflow**. Installing a newer APK updates the app and keeps your ferments.
+- **Updates are automatic.** Each push that changes `ferment-app/` publishes an update (`.github/workflows/ferment-update.yml`). The app downloads it when opened and uses it from the next launch.
+- **A new APK is only needed** when the native side changes (new permissions or native modules, or a new `version` in `app.json`). Run **Ferment Keeper APK** from the Actions tab (`.github/workflows/ferment-apk.yml`); the build appears on expo.dev under the `fermentaion-plantation` project, with an **Install** button.
+- Both workflows use the Expo token stored in the `FERMENTAION_STATION` repository secret.
 
 ## For developers
 

@@ -1,27 +1,32 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Spacing } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 import { parseDate, today } from '@/lib/dates';
+import { KINDS } from '@/lib/kinds';
 import type { BatchInput } from '@/lib/types';
 
 import { DateField } from './date-field';
-import { Button, Chip, Field, T } from './ui';
+import { Button, Chip, Field, Icon, Row, T } from './ui';
 
-export const KINDS = ['Sourdough', 'Sauerkraut', 'Kimchi', 'Pickles', 'Hot sauce', 'Kombucha', 'Kefir', 'Ginger beer', 'Mead', 'Other'];
+const MAX_CONTAINERS = 24;
 
 export function emptyInput(): BatchInput {
-  return { name: '', kind: '', startDate: today(), ingredients: '', notes: '' };
+  return { name: '', kind: '', startDate: today(), containers: 1, ingredients: '', notes: '' };
 }
 
 export function BatchForm({
   initial,
   submitLabel,
   onSubmit,
+  refPreview,
 }: {
   initial: BatchInput;
   submitLabel: string;
   onSubmit: (v: BatchInput) => void;
+  /** For new batches: shows which reference the chosen kind will get. */
+  refPreview?: (kind: string) => string;
 }) {
   const [v, setV] = useState<BatchInput>(initial);
   const set = <K extends keyof BatchInput>(k: K, val: BatchInput[K]) => setV((p) => ({ ...p, [k]: val }));
@@ -33,29 +38,41 @@ export function BatchForm({
         label="Name"
         value={v.name}
         onChangeText={(x) => set('name', x)}
-        placeholder="e.g. Rye sourdough starter"
+        placeholder="e.g. Red cabbage kraut"
         maxLength={60}
       />
+
       <View style={{ gap: Spacing.xs }}>
         <T variant="label" muted>
           Kind
         </T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs }}>
           {KINDS.map((k) => (
-            <Chip key={k} label={k} selected={v.kind === k} onPress={() => set('kind', v.kind === k ? '' : k)} />
+            <Chip key={k.name} label={k.name} selected={v.kind === k.name} onPress={() => set('kind', k.name)} />
           ))}
+          <Chip label="Other" selected={v.kind === ''} onPress={() => set('kind', '')} />
         </View>
+        {refPreview ? (
+          <T variant="small" muted>
+            Batch reference: {refPreview(v.kind)}
+          </T>
+        ) : null}
       </View>
+
       <DateField label="Started" value={v.startDate} onChange={(x) => set('startDate', x)} />
+
+      <ContainerCount value={v.containers} onChange={(n) => set('containers', n)} />
+
       <Field
         label="What's in it"
         value={v.ingredients}
         onChangeText={(x) => set('ingredients', x)}
         multiline
-        placeholder={'One per line, e.g.\nRye flour\nWater'}
+        placeholder={'One per line, e.g.\n1.2 kg red cabbage\n24 g salt (2%)'}
         hint="This goes on the label. Keep it short so the QR code stays easy to scan."
       />
       <Field label="Notes (only on your phone)" value={v.notes} onChangeText={(x) => set('notes', x)} multiline />
+
       <Button
         title={submitLabel}
         icon="checkmark"
@@ -67,6 +84,32 @@ export function BatchForm({
           Give it a name and a valid start date.
         </T>
       ) : null}
+    </View>
+  );
+}
+
+function ContainerCount({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  const t = useTheme();
+  const step = (delta: number) => onChange(Math.min(MAX_CONTAINERS, Math.max(1, value + delta)));
+  return (
+    <View style={{ gap: Spacing.xs }}>
+      <T variant="label" muted>
+        Jars / bottles
+      </T>
+      <Row>
+        <Pressable accessibilityLabel="One fewer" onPress={() => step(-1)} hitSlop={8}>
+          <Icon name="remove-circle-outline" size={32} color={t.tint} />
+        </Pressable>
+        <T variant="heading" style={{ minWidth: 32, textAlign: 'center' }}>
+          {value}
+        </T>
+        <Pressable accessibilityLabel="One more" onPress={() => step(1)} hitSlop={8}>
+          <Icon name="add-circle-outline" size={32} color={t.tint} />
+        </Pressable>
+      </Row>
+      <T variant="small" muted>
+        {value > 1 ? 'Each one gets its own label, e.g. SAU-001-J01, SAU-001-J02.' : 'One label for the batch.'}
+      </T>
     </View>
   );
 }
