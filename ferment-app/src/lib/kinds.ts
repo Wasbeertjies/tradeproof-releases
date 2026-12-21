@@ -116,6 +116,24 @@ export function categoryOf(kind: string): string | undefined {
   return KIND_GROUPS.find((g) => g.kinds.some((k) => k.name === kind))?.category;
 }
 
+/** How the end of a batch is described, which depends on what is being made. */
+export type Stage = { label: string; period: string; before: string };
+
+const STAGES: Record<string, Stage> = {
+  Charcuterie: { label: 'Proposed end of drying', period: 'drying', before: 'taking it out of the drying chamber' },
+  'Cheese & dairy': { label: 'Proposed end of ageing', period: 'ageing', before: 'ending the ageing' },
+  Drinks: { label: 'Proposed bottling', period: 'fermentation', before: 'bottling' },
+  Bread: { label: 'Proposed bake', period: 'fermentation', before: 'baking' },
+};
+const REFRIGERATION: Stage = { label: 'Proposed refrigeration', period: 'fermentation', before: 'refrigeration' };
+/** Dairy that is fermented, not aged. */
+const FERMENTED_DAIRY = ['Yoghurt', 'Kefir', 'Crème fraîche', 'Cultured butter'];
+
+export function stageFor(kind: string): Stage {
+  if (FERMENTED_DAIRY.includes(kind)) return REFRIGERATION;
+  return STAGES[categoryOf(kind) ?? ''] ?? REFRIGERATION;
+}
+
 const OTHER_CODE = 'FER';
 
 export function kindCode(kind: string): string {

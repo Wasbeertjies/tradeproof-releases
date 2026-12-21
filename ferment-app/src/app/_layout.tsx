@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 
 import { Colors } from '@/constants/theme';
+import { RecipesProvider } from '@/lib/recipes';
 import { StoreProvider } from '@/lib/store';
 
 export default function RootLayout() {
@@ -16,15 +17,20 @@ export default function RootLayout() {
 
   return (
     <StoreProvider>
-      <ThemeProvider value={theme}>
-        <StatusBar style="auto" />
-        <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="batch/new" options={{ title: 'New ferment', presentation: 'modal' }} />
-          <Stack.Screen name="batch/[id]/index" options={{ title: 'Ferment' }} />
-          <Stack.Screen name="batch/[id]/edit" options={{ title: 'Edit ferment', presentation: 'modal' }} />
-        </Stack>
-      </ThemeProvider>
+      <RecipesProvider>
+        <ThemeProvider value={theme}>
+          <StatusBar style="auto" />
+          <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            <Stack.Screen name="batch/new" options={{ title: 'New ferment', presentation: 'modal' }} />
+            <Stack.Screen name="batch/[id]/index" options={{ title: 'Ferment' }} />
+            <Stack.Screen name="batch/[id]/edit" options={{ title: 'Edit ferment', presentation: 'modal' }} />
+            <Stack.Screen name="recipe/new" options={{ title: 'New recipe', presentation: 'modal' }} />
+            <Stack.Screen name="recipe/[id]/index" options={{ title: 'Recipe' }} />
+            <Stack.Screen name="recipe/[id]/edit" options={{ title: 'Edit recipe', presentation: 'modal' }} />
+          </Stack>
+        </ThemeProvider>
+      </RecipesProvider>
     </StoreProvider>
   );
 }

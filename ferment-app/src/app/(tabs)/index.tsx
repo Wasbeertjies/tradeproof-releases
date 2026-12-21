@@ -7,6 +7,7 @@ import { Button, Chip, Empty, Field, Icon, Screen } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { isEnded } from '@/lib/kinds';
+import { byDue } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 
 export default function FermentsScreen() {
@@ -21,7 +22,7 @@ export default function FermentsScreen() {
     return batches
       .filter((b) => isEnded(b.status) === showDone)
       .filter((b) => !q || [b.name, b.kind, b.ingredients, b.ref].some((s) => s.toLowerCase().includes(q)))
-      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+      .sort(showDone ? (a, b) => b.startDate.localeCompare(a.startDate) : byDue);
   }, [batches, showDone, query]);
 
   return (

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { BatchForm } from '@/components/batch-form';
+import { BatchForm, inputFrom } from '@/components/batch-form';
 import { Empty, Screen } from '@/components/ui';
 import { useStore } from '@/lib/store';
 
@@ -15,11 +15,10 @@ export default function EditBatchScreen() {
       </Screen>
     );
   }
-  const { name, kind, startDate, containers, ingredients, plannedDays, saltBaseLine, saltLine, notes } = batch;
   return (
     <Screen>
       <BatchForm
-        initial={{ name, kind, startDate, containers, ingredients, plannedDays, saltBaseLine, saltLine, notes }}
+        initial={inputFrom(batch)}
         submitLabel="Save changes"
         onSubmit={(v) => {
           updateBatch(batch.id, v);

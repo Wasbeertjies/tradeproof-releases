@@ -26,3 +26,22 @@ export function saltPercent(ingredients: string, baseLine?: string, saltLine?: s
   const salt = gramsIn(saltLine);
   return base && salt ? (salt / base) * 100 : null;
 }
+
+/** Curing salt worked out against the meat: grams per kg, and nitrite / nitrate in ppm. */
+export type CureFigures = { gPerKg: number; nitritePpm: number; nitratePpm: number };
+
+export function cureFigures(
+  ingredients: string,
+  baseLine?: string,
+  cureLine?: string,
+  nitritePct = 0,
+  nitratePct = 0,
+): CureFigures | null {
+  const lines = ingredientLines(ingredients);
+  if (!baseLine || !cureLine || !lines.includes(baseLine) || !lines.includes(cureLine)) return null;
+  const meat = gramsIn(baseLine);
+  const cure = gramsIn(cureLine);
+  if (!meat || !cure) return null;
+  const ratio = cure / meat;
+  return { gPerKg: ratio * 1000, nitritePpm: ratio * nitritePct * 10_000, nitratePpm: ratio * nitratePct * 10_000 };
+}

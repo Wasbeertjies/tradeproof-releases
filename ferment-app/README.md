@@ -9,6 +9,12 @@ A simple Android app for keeping track of your ferments: sourdough, kraut, kombu
 - **65 kinds in 7 categories** (vegetables, preserves, charcuterie, cheese & dairy, drinks, bread, koji/soy/fish), each with its own code, e.g. `COP-001` Coppa, `CHD-001` Cheddar. Anything else is `FER-001`.
 - **Measurements**: dated readings of weight, pH, temperature, humidity, water activity and gravity. Shows weight loss % from the first weight, pH change, and estimated ABV ((OG − FG) × 131.25). Weight loss is a drying measure, not a safety check.
 - **Batch record card**: dates in South African style (typed dd/mm/yyyy, shown as 5 December 2026). With a planned fermentation period it shows the proposed refrigeration date, days remaining and a reminder to assess the batch rather than go by time alone. Tap the main ingredient and the salt line to get the salt % (e.g. 30 g of 1,492 g = 2.01%).
+- **Wording per category**: "Proposed refrigeration" for vegetables, "end of drying" for charcuterie, "end of ageing" for cheese, "bottling" for drinks, "bake" for bread.
+- **Cure calculator** (charcuterie): tap the meat and curing-salt lines and enter the nitrite/nitrate % from the packet; shows g per kg and ppm.
+- **Diary**: dated entries of what was done or seen, with one-tap entries per category.
+- **Jar stock**: each container (J01, J02…) marked Full, Opened, Finished or Given away, with where it is stored.
+- **Due-soon list**: in-progress batches sorted by days remaining; due within 3 days in orange, overdue in red.
+- **Make again** and **Recipes**: start a new batch from an old one, or save it as a recipe with a method and start batches from it. Recipes are in the backup file too.
 - **Costs in rand**: line items, total, and cost per kg / L / jar / bottle from the finished yield.
 - **Tasting & review**: 1–10 scores (flavour, aroma, texture …), what worked, what to change, make again? Scores are about quality, not safety.
 - **Print QR labels**: one per jar.

@@ -2,20 +2,19 @@ import { Link, Stack, router, useLocalSearchParams } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
 import { CostsSection } from '@/components/batch/costs-section';
+import { DiarySection } from '@/components/batch/diary-section';
+import { JarsSection } from '@/components/batch/jars-section';
 import { LabelSection } from '@/components/batch/label-section';
 import { PhotosSection } from '@/components/batch/photos-section';
 import { ReadingsSection } from '@/components/batch/readings-section';
 import { ReviewSection } from '@/components/batch/review-section';
 import { StatusSection } from '@/components/batch/status-section';
+import { Timeline } from '@/components/batch/timeline';
 import { Button, Card, Empty, Icon, Section, Screen, T } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-import { daysBetween, fermentAge, formatDate, today } from '@/lib/dates';
-import { ingredientLines, saltPercent } from '@/lib/ingredients';
 import { confirmAction } from '@/lib/dialogs';
-import { isEnded } from '@/lib/kinds';
 import { deletePhoto } from '@/lib/photos';
-import { planFor } from '@/lib/plan';
 import { useStore } from '@/lib/store';
 import type { Batch } from '@/lib/types';
 
@@ -88,79 +87,18 @@ function BatchDetail({ batch }: { batch: Batch }) {
         ) : null}
 
         <StatusSection batch={batch} />
+        <DiarySection batch={batch} />
         <ReadingsSection batch={batch} />
         <LabelSection batch={batch} />
+        <JarsSection batch={batch} />
         <CostsSection batch={batch} />
         <ReviewSection batch={batch} />
+
+        <Button title="Make again" icon="repeat" variant="secondary" onPress={() => router.push(`/batch/new?from=${batch.id}`)} />
+        <Button title="Save as recipe" icon="book-outline" variant="secondary" onPress={() => router.push(`/recipe/new?from=${batch.id}`)} />
 
         <Button title="Delete batch" icon="trash-outline" variant="danger" onPress={remove} />
       </Screen>
     </>
-  );
-}
-
-const BOLD = { fontWeight: '600' } as const;
-
-/** Dates, countdown and the original ingredients, laid out as a batch record. */
-function Timeline({ batch }: { batch: Batch }) {
-  const t = useTheme();
-  const ended = isEnded(batch.status);
-  const plan = !ended && batch.plannedDays ? planFor(batch.startDate, batch.plannedDays) : null;
-  const percent = saltPercent(batch.ingredients, batch.saltBaseLine, batch.saltLine);
-  const day = daysBetween(batch.startDate, today());
-
-  return (
-    <Card>
-      <DateLine label="Started" date={batch.startDate} />
-      {ended ? (
-        <>
-          <DateLine label="Ended" date={batch.endDate} />
-          <T muted>Ran for {fermentAge(batch.startDate, batch.endDate)}.</T>
-        </>
-      ) : (
-        <>
-          <T>
-            <T style={BOLD}>Today </T>
-            {formatDate(today())}
-            {day > 0 ? ` (day ${day})` : ''}
-          </T>
-          {plan ? (
-            <>
-              <DateLine label="Proposed refrigeration" date={plan.refrigerationDate} />
-              <T variant="heading" color={plan.remaining < 0 ? t.danger : t.tint}>
-                {plan.countdown}
-              </T>
-            </>
-          ) : (
-            <T variant="small" muted>
-              Add a planned fermentation period (Edit) to see the proposed refrigeration date.
-            </T>
-          )}
-        </>
-      )}
-
-      {batch.ingredients ? (
-        <View style={{ gap: 2, marginTop: Spacing.sm }}>
-          <T style={BOLD}>Original ingredients</T>
-          {ingredientLines(batch.ingredients).map((line, i) => (
-            <T key={i} selectable>
-              {line}
-              {percent !== null && line === batch.saltLine ? ` (${percent.toFixed(2)}%)` : ''}
-            </T>
-          ))}
-        </View>
-      ) : null}
-
-      {plan ? <T style={{ marginTop: Spacing.sm }}>{plan.advice}</T> : null}
-    </Card>
-  );
-}
-
-function DateLine({ label, date }: { label: string; date?: string }) {
-  return (
-    <T>
-      <T style={BOLD}>{label} </T>
-      {formatDate(date)}
-    </T>
   );
 }

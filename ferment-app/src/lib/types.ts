@@ -50,6 +50,14 @@ export type Reading = {
   note?: string;
 };
 
+/** A dated note of something done or seen, e.g. "Topped up brine". */
+export type DiaryEntry = { id: string; date: string; text: string };
+
+export type JarState = 'Full' | 'Opened' | 'Finished' | 'Given away';
+
+/** One labelled container of a batch, keyed by its reference, e.g. "SAU-001-J02". */
+export type Jar = { state: JarState; place: string };
+
 export type Batch = {
   /** Internal key; never shown as the batch reference. */
   id: string;
@@ -72,6 +80,14 @@ export type Batch = {
   saltBaseLine?: string;
   /** Ingredient line holding the salt, e.g. "30 g sea salt". */
   saltLine?: string;
+  /** Charcuterie: the meat line the cure is worked from. */
+  cureBaseLine?: string;
+  /** Charcuterie: the curing salt line, e.g. "4 g Prague Powder #1". */
+  cureLine?: string;
+  /** Sodium nitrite in the curing salt, % as printed on the packet. */
+  cureNitritePct?: number;
+  /** Sodium nitrate in the curing salt, % (Cure #2 type only). */
+  cureNitratePct?: number;
   notes: string;
   /** Local file URIs, newest first. */
   photos: string[];
@@ -82,6 +98,9 @@ export type Batch = {
   review: Review;
   /** Measurements over time, oldest first. */
   readings: Reading[];
+  diary: DiaryEntry[];
+  /** Jar stock by container reference; a jar not listed here is Full. */
+  jars: Record<string, Jar>;
   createdAt: string;
   updatedAt: string;
 };
@@ -89,5 +108,16 @@ export type Batch = {
 /** The fields the new/edit form controls. */
 export type BatchInput = Pick<
   Batch,
-  'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'plannedDays' | 'saltBaseLine' | 'saltLine' | 'notes'
+  'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'plannedDays' | 'notes' | RecipeLines
 >;
+
+/** The marked ingredient lines and cure strength, shared by batches and recipes. */
+export type RecipeLines = 'saltBaseLine' | 'saltLine' | 'cureBaseLine' | 'cureLine' | 'cureNitritePct' | 'cureNitratePct';
+
+/** A proven method to start new batches from. */
+export type Recipe = Pick<Batch, 'id' | 'name' | 'kind' | 'ingredients' | 'plannedDays' | 'notes' | 'createdAt' | 'updatedAt' | RecipeLines> & {
+  /** Step-by-step method, one step per line. */
+  method: string;
+  /** The batch it was saved from, e.g. "SAU-003". */
+  fromRef?: string;
+};

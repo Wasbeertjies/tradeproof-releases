@@ -5,18 +5,20 @@ import { Platform } from 'react-native';
 
 import { daysBetween, today } from './dates';
 import { SCORE_KEYS } from './kinds';
+import { jarsLeft } from './jars';
 import { estimatedAbv, phChange, weightLossPercent } from './readings';
-import type { Batch } from './types';
+import type { Batch, Recipe } from './types';
 
 const LAST_BACKUP_KEY = 'ferment.lastBackup';
 
-type BackupFile = { app: 'ferment-keeper'; version: 1; exportedAt: string; batches: Batch[] };
+/** Version 2 added recipes; version 1 files (batches only) still restore. */
+type BackupFile = { app: 'ferment-keeper'; version: 1 | 2; exportedAt: string; batches: Batch[]; recipes?: Recipe[] };
 
 // ---------- Exporting ----------
 
 /** The full register as JSON. Photo files are not included, only their on-phone paths. */
-export async function exportBackup(batches: Batch[]) {
-  const backup: BackupFile = { app: 'ferment-keeper', version: 1, exportedAt: new Date().toISOString(), batches };
+export async function exportBackup(batches: Batch[], recipes: Recipe[]) {
+  const backup: BackupFile = { app: 'ferment-keeper', version: 2, exportedAt: new Date().toISOString(), batches, recipes };
   await shareText(`ferment-backup-${today()}.json`, JSON.stringify(backup, null, 2), 'application/json');
   await AsyncStorage.setItem(LAST_BACKUP_KEY, backup.exportedAt);
 }
@@ -28,7 +30,7 @@ export async function exportSpreadsheet(batches: Batch[]) {
     'Ingredients', 'Notes', 'Total cost (R)', 'Yield', 'Yield unit', 'Cost per unit (R)',
     ...SCORE_KEYS.map((k) => `${k} (1-10)`),
     'Make again', 'What worked', "What didn't work", 'Change next time', 'Photos',
-    'Readings', 'Weight loss %', 'First pH', 'Latest pH', 'Estimated ABV %',
+    'Diary entries', 'Jars left', 'Readings', 'Weight loss %', 'First pH', 'Latest pH', 'Estimated ABV %',
   ];
   const rows = batches.map((b) => {
     const total = b.costs.reduce((sum, c) => sum + c.rand, 0);
@@ -43,7 +45,7 @@ export async function exportSpreadsheet(batches: Batch[]) {
       ...SCORE_KEYS.map((k) => b.review.scores[k] ?? ''),
       b.review.makeAgain === undefined ? '' : b.review.makeAgain ? 'Yes' : 'No',
       b.review.worked, b.review.didNotWork, b.review.changeNextTime, b.photos.length,
-      b.readings.length, loss === null ? '' : loss.toFixed(1), ph?.first ?? '', ph?.last ?? '', abv ? abv.abv.toFixed(1) : '',
+      b.diary.length, jarsLeft(b), b.readings.length, loss === null ? '' : loss.toFixed(1), ph?.first ?? '', ph?.last ?? '', abv ? abv.abv.toFixed(1) : '',
     ];
   });
   // The byte-order mark makes Excel read accented characters correctly.
@@ -79,10 +81,10 @@ export async function lastBackupDate(): Promise<string | null> {
 // ---------- Restoring ----------
 
 /**
- * Lets the user pick a backup file and returns its batch records, or null if
- * they cancelled. Records are checked properly by the store when restored.
+ * Lets the user pick a backup file and returns its records, or null if they
+ * cancelled. Records are checked properly by the stores when restored.
  */
-export async function pickBackup(): Promise<unknown[] | null> {
+export async function pickBackup(): Promise<{ batches: unknown[]; recipes: unknown[] } | null> {
   const text = await pickTextFile();
   if (text === null) return null;
 
@@ -94,7 +96,8 @@ export async function pickBackup(): Promise<unknown[] | null> {
   }
   const batches = (parsed as Partial<BackupFile>)?.batches;
   if (!Array.isArray(batches)) throw new Error('That file is not a Ferment Keeper backup.');
-  return batches.map(dropMissingPhotos);
+  const recipes = (parsed as Partial<BackupFile>)?.recipes;
+  return { batches: batches.map(dropMissingPhotos), recipes: Array.isArray(recipes) ? recipes : [] };
 }
 
 async function pickTextFile(): Promise<string | null> {
