@@ -1,6 +1,6 @@
 # Builds a new installable APK on Expo (EAS Build). Run it by hand from the
 # Actions tab: needed once, and again only when the version in
-# ferment-app/app.json changes. The APK appears at expo.dev under ferment-keeper.
+# ferment-app/app.json changes. The APK appears at expo.dev under fermentaion-plantation.
 name: Ferment Keeper APK
 
 on: workflow_dispatch

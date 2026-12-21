@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Ferment Keeper",
-    "slug": "ferment-keeper",
+    "slug": "fermentaion-plantation",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -60,7 +60,14 @@
       "policy": "appVersion"
     },
     "updates": {
+      "url": "https://u.expo.dev/bceabd72-09c9-4668-92fc-ec26311c73d3",
       "checkAutomatically": "ON_LOAD"
+    },
+    "owner": "wasbeertjies-team",
+    "extra": {
+      "eas": {
+        "projectId": "bceabd72-09c9-4668-92fc-ec26311c73d3"
+      }
     }
   }
 }
