@@ -7,18 +7,21 @@ import { daysBetween, today } from './dates';
 import { SCORE_KEYS } from './kinds';
 import { jarsLeft } from './jars';
 import { estimatedAbv, phChange, weightLossPercent } from './readings';
-import type { Batch, Recipe } from './types';
+import type { Batch, Chamber, Culture, Recipe } from './types';
 
 const LAST_BACKUP_KEY = 'ferment.lastBackup';
 
-/** Version 2 added recipes; version 1 files (batches only) still restore. */
-type BackupFile = { app: 'ferment-keeper'; version: 1 | 2; exportedAt: string; batches: Batch[]; recipes?: Recipe[] };
+/** Everything the app keeps, apart from photo files. */
+export type Register = { batches: Batch[]; recipes: Recipe[]; cultures: Culture[]; chambers: Chamber[] };
+
+/** Version 2 added recipes, version 3 cultures and chambers; older files still restore. */
+type BackupFile = { app: 'ferment-keeper'; version: 1 | 2 | 3; exportedAt: string } & Partial<Register>;
 
 // ---------- Exporting ----------
 
 /** The full register as JSON. Photo files are not included, only their on-phone paths. */
-export async function exportBackup(batches: Batch[], recipes: Recipe[]) {
-  const backup: BackupFile = { app: 'ferment-keeper', version: 2, exportedAt: new Date().toISOString(), batches, recipes };
+export async function exportBackup(register: Register) {
+  const backup: BackupFile = { app: 'ferment-keeper', version: 3, exportedAt: new Date().toISOString(), ...register };
   await shareText(`ferment-backup-${today()}.json`, JSON.stringify(backup, null, 2), 'application/json');
   await AsyncStorage.setItem(LAST_BACKUP_KEY, backup.exportedAt);
 }
@@ -84,7 +87,7 @@ export async function lastBackupDate(): Promise<string | null> {
  * Lets the user pick a backup file and returns its records, or null if they
  * cancelled. Records are checked properly by the stores when restored.
  */
-export async function pickBackup(): Promise<{ batches: unknown[]; recipes: unknown[] } | null> {
+export async function pickBackup(): Promise<Record<keyof Register, unknown[]> | null> {
   const text = await pickTextFile();
   if (text === null) return null;
 
@@ -94,10 +97,15 @@ export async function pickBackup(): Promise<{ batches: unknown[]; recipes: unkno
   } catch {
     throw new Error('That file is not a Ferment Keeper backup.');
   }
-  const batches = (parsed as Partial<BackupFile>)?.batches;
-  if (!Array.isArray(batches)) throw new Error('That file is not a Ferment Keeper backup.');
-  const recipes = (parsed as Partial<BackupFile>)?.recipes;
-  return { batches: batches.map(dropMissingPhotos), recipes: Array.isArray(recipes) ? recipes : [] };
+  const file = parsed as Partial<BackupFile> | null;
+  if (!Array.isArray(file?.batches)) throw new Error('That file is not a Ferment Keeper backup.');
+  const list = (x: unknown) => (Array.isArray(x) ? x : []);
+  return {
+    batches: file.batches.map(dropMissingPhotos),
+    recipes: list(file.recipes),
+    cultures: list(file.cultures),
+    chambers: list(file.chambers),
+  };
 }
 
 async function pickTextFile(): Promise<string | null> {

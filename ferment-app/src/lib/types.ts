@@ -80,6 +80,10 @@ export type Batch = {
   saltBaseLine?: string;
   /** Ingredient line holding the salt, e.g. "30 g sea salt". */
   saltLine?: string;
+  /** The starter or culture used, if any. */
+  cultureId?: string;
+  /** Where the batch is kept, if in a logged chamber. */
+  chamberId?: string;
   /** Charcuterie: the meat line the cure is worked from. */
   cureBaseLine?: string;
   /** Charcuterie: the curing salt line, e.g. "4 g Prague Powder #1". */
@@ -108,11 +112,46 @@ export type Batch = {
 /** The fields the new/edit form controls. */
 export type BatchInput = Pick<
   Batch,
-  'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'plannedDays' | 'notes' | RecipeLines
+  'name' | 'kind' | 'startDate' | 'containers' | 'ingredients' | 'plannedDays' | 'notes' | 'cultureId' | 'chamberId' | RecipeLines
 >;
 
 /** The marked ingredient lines and cure strength, shared by batches and recipes. */
 export type RecipeLines = 'saltBaseLine' | 'saltLine' | 'cureBaseLine' | 'cureLine' | 'cureNitritePct' | 'cureNitratePct';
+
+/** A dated note, e.g. a starter feeding "50 g flour, 50 g water". */
+export type LogEntry = { id: string; date: string; text: string };
+
+/** A living culture kept going between batches: sourdough starter, SCOBY, kefir grains… */
+export type Culture = {
+  id: string;
+  name: string;
+  type: string;
+  /** Feed every this many days; leave out if not on a schedule. */
+  feedEveryDays?: number;
+  notes: string;
+  /** Oldest first. */
+  feedings: LogEntry[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Temperature and humidity of a chamber at one time. */
+export type ChamberReading = { id: string; date: string; tempC?: number; humidity?: number; note?: string };
+
+/** A curing chamber, cheese cave or fridge, logged on its own. */
+export type Chamber = {
+  id: string;
+  name: string;
+  type: string;
+  targetTempC?: number;
+  /** % relative humidity */
+  targetHumidity?: number;
+  notes: string;
+  /** Oldest first. */
+  readings: ChamberReading[];
+  createdAt: string;
+  updatedAt: string;
+};
 
 /** A proven method to start new batches from. */
 export type Recipe = Pick<Batch, 'id' | 'name' | 'kind' | 'ingredients' | 'plannedDays' | 'notes' | 'createdAt' | 'updatedAt' | RecipeLines> & {

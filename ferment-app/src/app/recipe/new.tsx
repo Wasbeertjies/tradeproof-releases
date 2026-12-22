@@ -9,7 +9,7 @@ import { useStore } from '@/lib/store';
 export default function NewRecipeScreen() {
   const { from } = useLocalSearchParams<{ from?: string }>();
   const { getBatch } = useStore();
-  const { createRecipe } = useRecipes();
+  const { create } = useRecipes();
   const batch = from ? getBatch(from) : undefined;
 
   const initial = batch
@@ -35,7 +35,7 @@ export default function NewRecipeScreen() {
       <RecipeForm
         initial={initial}
         onSubmit={(input) => {
-          const r = createRecipe(input);
+          const r = create(input);
           router.replace(`/recipe/${r.id}`);
         }}
       />

@@ -4,11 +4,13 @@ import { Pressable, View } from 'react-native';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { parseDate, today } from '@/lib/dates';
+import { useChambers } from '@/lib/chambers';
+import { useCultures } from '@/lib/cultures';
 import type { BatchInput } from '@/lib/types';
 
 import { DateField } from './date-field';
 import { IngredientMarks, KindPicker, PlannedDays } from './ingredient-fields';
-import { Button, Field, Icon, Row, T } from './ui';
+import { Button, Chip, Field, Icon, Row, T } from './ui';
 
 const MAX_CONTAINERS = 24;
 
@@ -33,6 +35,8 @@ export function inputFrom(src: Partial<BatchInput>): BatchInput {
     cureLine: src.cureLine,
     cureNitritePct: src.cureNitritePct,
     cureNitratePct: src.cureNitratePct,
+    cultureId: src.cultureId,
+    chamberId: src.chamberId,
   };
 }
 
@@ -49,6 +53,8 @@ export function BatchForm({
   refPreview?: (kind: string) => string;
 }) {
   const [v, setV] = useState<BatchInput>(initial);
+  const cultures = useCultures();
+  const chambers = useChambers();
   const set = <K extends keyof BatchInput>(k: K, val: BatchInput[K]) => setV((p) => ({ ...p, [k]: val }));
   const canSave = v.name.trim().length > 0 && !!parseDate(v.startDate);
 
@@ -85,6 +91,14 @@ export function BatchForm({
 
       <ContainerCount value={v.containers} onChange={(n) => set('containers', n)} />
 
+      <LinkPicker
+        label="Starter or culture used"
+        options={cultures.items}
+        value={v.cultureId}
+        onChange={(id) => set('cultureId', id)}
+      />
+      <LinkPicker label="Kept in" options={chambers.items} value={v.chamberId} onChange={(id) => set('chamberId', id)} />
+
       <Field
         label="What's in it"
         value={v.ingredients}
@@ -112,6 +126,34 @@ export function BatchForm({
           Give it a name and a valid start date.
         </T>
       ) : null}
+    </View>
+  );
+}
+
+/** Chips to link a batch to one culture or chamber; hidden until there are any. */
+function LinkPicker({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { id: string; name: string }[];
+  value?: string;
+  onChange: (id: string | undefined) => void;
+}) {
+  if (options.length === 0) return null;
+  return (
+    <View style={{ gap: Spacing.xs }}>
+      <T variant="label" muted>
+        {label}
+      </T>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs }}>
+        <Chip label="None" selected={!value} onPress={() => onChange(undefined)} />
+        {options.map((o) => (
+          <Chip key={o.id} label={o.name} selected={o.id === value} onPress={() => onChange(o.id)} />
+        ))}
+      </View>
     </View>
   );
 }

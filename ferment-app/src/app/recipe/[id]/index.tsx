@@ -12,8 +12,8 @@ import { useRecipes } from '@/lib/recipes';
 export default function RecipeScreen() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getRecipe, deleteRecipe, ready } = useRecipes();
-  const recipe = getRecipe(String(id));
+  const { get, remove: removeRecipe, ready } = useRecipes();
+  const recipe = get(String(id));
 
   if (!ready) return <Screen>{null}</Screen>;
   if (!recipe) {
@@ -28,7 +28,7 @@ export default function RecipeScreen() {
 
   const remove = async () => {
     if (!(await confirmAction(`Delete ${recipe.name}?`, 'Batches made from it are kept.', 'Delete', true))) return;
-    deleteRecipe(recipe.id);
+    removeRecipe(recipe.id);
     router.back();
   };
 

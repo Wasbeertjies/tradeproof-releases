@@ -14,8 +14,8 @@ import { useStore } from '@/lib/store';
 export default function NewBatchScreen() {
   const { from, recipe } = useLocalSearchParams<{ from?: string; recipe?: string }>();
   const { batches, getBatch, createBatch } = useStore();
-  const { getRecipe } = useRecipes();
-  const source = (from && getBatch(from)) || (recipe && getRecipe(recipe)) || undefined;
+  const recipes = useRecipes();
+  const source = (from && getBatch(from)) || (recipe && recipes.get(recipe)) || undefined;
   const existingRefs = batches.map((b) => b.ref);
 
   return (

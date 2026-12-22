@@ -15,6 +15,8 @@ import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmAction } from '@/lib/dialogs';
 import { deletePhoto } from '@/lib/photos';
+import { useChambers } from '@/lib/chambers';
+import { useCultures } from '@/lib/cultures';
 import { useStore } from '@/lib/store';
 import type { Batch } from '@/lib/types';
 
@@ -72,6 +74,7 @@ function BatchDetail({ batch }: { batch: Batch }) {
           </T>
           <T variant="title">{batch.name}</T>
           {batch.kind ? <T muted>{batch.kind}</T> : null}
+          <Links batch={batch} />
         </View>
 
         <Timeline batch={batch} />
@@ -99,6 +102,29 @@ function BatchDetail({ batch }: { batch: Batch }) {
 
         <Button title="Delete batch" icon="trash-outline" variant="danger" onPress={remove} />
       </Screen>
+    </>
+  );
+}
+
+/** The culture used and the chamber the batch is kept in, each opening its own page. */
+function Links({ batch }: { batch: Batch }) {
+  const t = useTheme();
+  const culture = useCultures().get(batch.cultureId ?? '');
+  const chamber = useChambers().get(batch.chamberId ?? '');
+  return (
+    <>
+      {culture ? (
+        <Pressable accessibilityRole="link" onPress={() => router.push(`/culture/${culture.id}`)}>
+          <T color={t.tint}>
+            Made with {culture.name} ({culture.type})
+          </T>
+        </Pressable>
+      ) : null}
+      {chamber ? (
+        <Pressable accessibilityRole="link" onPress={() => router.push(`/chamber/${chamber.id}`)}>
+          <T color={t.tint}>Kept in {chamber.name}</T>
+        </Pressable>
+      ) : null}
     </>
   );
 }

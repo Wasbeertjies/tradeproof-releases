@@ -6,8 +6,8 @@ import { useRecipes } from '@/lib/recipes';
 
 export default function EditRecipeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getRecipe, updateRecipe } = useRecipes();
-  const recipe = getRecipe(id);
+  const { get, update } = useRecipes();
+  const recipe = get(id);
   if (!recipe) {
     return (
       <Screen>
@@ -21,7 +21,7 @@ export default function EditRecipeScreen() {
       <RecipeForm
         initial={input}
         onSubmit={(v) => {
-          updateRecipe(recipe.id, v);
+          update(recipe.id, v);
           router.back();
         }}
       />

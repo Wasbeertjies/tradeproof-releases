@@ -41,7 +41,7 @@ export function KindPicker({ value, onChange }: { value: string; onChange: (kind
 }
 
 /** A positive number typed into a box; empty or 0 means not set. */
-function NumberField({
+export function NumberField({
   label,
   value,
   onChange,

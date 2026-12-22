@@ -15,6 +15,11 @@ A simple Android app for keeping track of your ferments: sourdough, kraut, kombu
 - **Jar stock**: each container (J01, J02…) marked Full, Opened, Finished or Given away, with where it is stored.
 - **Due-soon list**: in-progress batches sorted by days remaining; due within 3 days in orange, overdue in red.
 - **Make again** and **Recipes**: start a new batch from an old one, or save it as a recipe with a method and start batches from it. Recipes are in the backup file too.
+- **Tools tab**:
+  - **Calculators**: salt for a dry-salted ferment, brine (both % conventions), equilibrium cure with nitrite ppm, sourdough hydration, honey for a mead's target gravity.
+  - **Starters & cultures**: sourdough starter, SCOBY, kefir grains… with a feeding log, "feed every N days" and the batches made with each.
+  - **Chambers**: curing chamber, cheese cave or fridge with targets, temperature/humidity readings against target, and the batches in it now.
+  - **Stats**: success rate, average Overall score, money spent and cost per kg, in total and per kind.
 - **Costs in rand**: line items, total, and cost per kg / L / jar / bottle from the finished yield.
 - **Tasting & review**: 1–10 scores (flavour, aroma, texture …), what worked, what to change, make again? Scores are about quality, not safety.
 - **Print QR labels**: one per jar.

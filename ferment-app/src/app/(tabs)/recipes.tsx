@@ -4,7 +4,7 @@ import { Button, Card, Empty, Screen, T } from '@/components/ui';
 import { useRecipes } from '@/lib/recipes';
 
 export default function RecipesScreen() {
-  const { recipes, ready } = useRecipes();
+  const { items: recipes, ready } = useRecipes();
   if (!ready) return <Screen>{null}</Screen>;
 
   return (

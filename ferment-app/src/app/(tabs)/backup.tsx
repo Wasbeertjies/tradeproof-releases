@@ -6,13 +6,18 @@ import { useTheme } from '@/hooks/use-theme';
 import { exportBackup, exportSpreadsheet, lastBackupDate, pickBackup } from '@/lib/backup';
 import { daysBetween, formatDate, toDateString, today } from '@/lib/dates';
 import { errorMessage, notify } from '@/lib/dialogs';
+import { useChambers } from '@/lib/chambers';
+import { useCultures } from '@/lib/cultures';
 import { useRecipes } from '@/lib/recipes';
 import { useStore, type RestoreResult } from '@/lib/store';
 
 export default function BackupScreen() {
   const t = useTheme();
   const { batches, restore } = useStore();
-  const { recipes, restoreRecipes } = useRecipes();
+  const recipes = useRecipes();
+  const cultures = useCultures();
+  const chambers = useChambers();
+  const extras = recipes.items.length + cultures.items.length + chambers.items.length;
   const [lastBackup, setLastBackup] = useState<string | null>(null);
 
   const refreshLastBackup = useCallback(() => {
@@ -30,7 +35,7 @@ export default function BackupScreen() {
 
   const backUp = () =>
     run(async () => {
-      await exportBackup(batches, recipes);
+      await exportBackup({ batches, recipes: recipes.items, cultures: cultures.items, chambers: chambers.items });
       refreshLastBackup();
     });
 
@@ -38,8 +43,8 @@ export default function BackupScreen() {
     run(async () => {
       const backup = await pickBackup();
       if (!backup) return;
-      const recipeCount = restoreRecipes(backup.recipes);
-      notify('Restore finished', restoreSummary(restore(backup.batches), recipeCount));
+      const others = recipes.restore(backup.recipes) + cultures.restore(backup.cultures) + chambers.restore(backup.chambers);
+      notify('Restore finished', restoreSummary(restore(backup.batches), others));
     });
 
   const lastDay = lastBackup ? toDateString(new Date(lastBackup)) : null;
@@ -58,9 +63,9 @@ export default function BackupScreen() {
           yourself, so a lost or reset phone doesn’t lose your register.
         </T>
         <Button
-          title={`Save backup (${batches.length} batch${batches.length === 1 ? '' : 'es'}, ${recipes.length} recipe${recipes.length === 1 ? '' : 's'})`}
+          title={`Save backup (${batches.length} batch${batches.length === 1 ? '' : 'es'} + ${extras} other)`}
           icon="cloud-upload-outline"
-          disabled={batches.length + recipes.length === 0}
+          disabled={batches.length + extras === 0}
           onPress={backUp}
         />
         <T variant="small" muted>
@@ -86,9 +91,10 @@ export default function BackupScreen() {
   );
 }
 
-function restoreSummary({ added, updated, clashes }: RestoreResult, recipes: number): string {
-  const lines = [`Batches: ${added} added, ${updated} updated. Recipes: ${recipes} added or updated.`];
-  if (added === 0 && updated === 0 && recipes === 0) lines[0] = 'Nothing new: this phone already has everything in that backup.';
+/** `others`: recipes, cultures and chambers added or updated. */
+function restoreSummary({ added, updated, clashes }: RestoreResult, others: number): string {
+  const lines = [`Batches: ${added} added, ${updated} updated. Recipes, cultures and chambers: ${others} added or updated.`];
+  if (added === 0 && updated === 0 && others === 0) lines[0] = 'Nothing new: this phone already has everything in that backup.';
   if (clashes.length) {
     lines.push(
       `Check these references, which now belong to two different batches: ${clashes.join(', ')}. Search for them in your list.`,
